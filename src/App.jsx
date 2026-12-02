@@ -40,6 +40,7 @@ import CoachWorkspace from './research/CoachWorkspace'
 import ResearchProgress from './research/Progress'
 import Evidence from './research/Evidence'
 import ResearchControls from './research/ResearchControls'
+import FullAssessment from './research/FullAssessment'
 import { Account, CoachMessages, More, Nutrition as ResearchNutrition } from './research/MemberPages'
 
 // ── Auth guards ───────────────────────────────────────────────
@@ -91,11 +92,13 @@ function AppRoutes() {
         <Route path="/experience/training" element={<Workout />} />
         <Route path="/experience/progress" element={<ResearchProgress />} />
         <Route path="/experience/evidence" element={<Evidence />} />
+        <Route path="/experience/assessment" element={<FullAssessment />} />
         <Route path="/experience/coach" element={<CoachMessages />} />
         <Route path="/experience/nutrition" element={<ResearchNutrition />} />
         <Route path="/experience/more" element={<More />} />
         <Route path="/experience/account" element={<Account />} />
         <Route path="/coach" element={<CoachWorkspace />} />
+        <Route path="/coach/assessment" element={<FullAssessment />} />
       </Route>
 
       {/* Protected */}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { createContext, useContext, useState } from 'react'
 import { Link } from 'react-router-dom'
 import clsx from 'clsx'
 import {
@@ -9,6 +9,7 @@ import { mockAssessmentReport as data, mockPhysioRomAssessment as romData } from
 import { useAuth } from '../context/AuthContext'
 import { InfoTooltip } from '../components/ui/InfoTooltip'
 import { KPI_TOOLTIPS } from '../data/scienceTooltips'
+import { assessmentPrintTables } from '../research/assessmentReport'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine, LineChart, Line,
@@ -61,7 +62,7 @@ function ChartTip({ active, payload, label }) {
 
 function DataTable({ cols, rows }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto assessment-data-table">
       <table className="w-full text-xs">
         <thead>
           <tr className="border-b border-tp-border">
@@ -91,7 +92,7 @@ function AlertBanner({ alert }) {
   const isRed   = alert.level === 'critical' || alert.level === 'fail'
   return (
     <div className={clsx(
-      'flex items-start gap-2 p-3 rounded-lg border text-xs leading-relaxed',
+      'assessment-authored-note flex items-start gap-2 p-3 rounded-lg border text-xs leading-relaxed',
       isGreen ? 'bg-tp-green/10 border-tp-green/30 text-tp-green'
                : isRed ? 'bg-tp-danger/10 border-tp-danger/40 text-tp-danger'
                : 'bg-tp-amber/10 border-tp-amber/40 text-tp-amber',
@@ -104,8 +105,12 @@ function AlertBanner({ alert }) {
   )
 }
 
+const SingleDomainContext = createContext(false)
+
 function Section({ number, title, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
+  const singleDomain = useContext(SingleDomainContext)
+  if (singleDomain) return <section className="card overflow-hidden"><h2 className="px-4 py-3 text-tp-white font-semibold">{title}</h2><div className="px-4 pb-4 space-y-4">{children}</div></section>
   return (
     <div className="card overflow-hidden">
       <button
@@ -762,25 +767,39 @@ function AdvancedRomView() {
   )
 }
 
-function PrintReport({ member }) {
+function PrintReport() {
+  const { member } = data
   return (
     <div className="assessment-print-only hidden">
       <h1>Twitch Performance Assessment</h1>
+      <p><strong>Original sample report — not the selected demo member's measurements.</strong></p>
       <p>{member.name} · {member.sport} · {member.position}</p>
       <p>{member.assessmentDate} · Baseline assessment · Reviewed by {member.coach}</p>
+      <p>Manually prepared and evaluated report. Performance: {data.member.coach}. Physio: {romData.assessor}; movement findings reviewed with {romData.reviewedBy}.</p>
       <h2>Coach priorities</h2>
       {data.priorities.map((priority) => <div key={priority.id}><h3>{priority.priority}: {priority.title}</h3><p>{priority.description}</p></div>)}
       <h2>Key performance indicators</h2>
       <table><thead><tr><th>Metric</th><th>Result</th><th>Reference</th><th>Status</th></tr></thead><tbody>{data.kpis.map((kpi) => <tr key={kpi.label}><td>{kpi.label}</td><td>{kpi.value} {kpi.unit}</td><td>{kpi.target}</td><td>{kpi.statusLabel}</td></tr>)}</tbody></table>
       <h2>Complete results</h2>
       <table><thead><tr><th>Assessment</th><th>Factor</th><th>Result</th><th>Reference</th><th>Status</th></tr></thead><tbody>{data.fullResultsSummary.map((row, index) => <tr key={index}><td>{row.assessment}</td><td>{row.factor}</td><td>{row.result}</td><td>{row.norm}</td><td>{row.statusLabel}</td></tr>)}</tbody></table>
+      <h2>Detailed performance measurements</h2>
+      {assessmentPrintTables().map((table) => <section key={table.id}><h3>{table.title}</h3><table><thead><tr>{table.columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{table.rows.map((row, index) => <tr key={index}>{row.map((value, cell) => <td key={cell}>{String(value)}</td>)}</tr>)}</tbody></table></section>)}
       <h2>Physio range-of-motion screen</h2>
       <p>{romData.measurementType} · {romData.protocol} · Assessed by {romData.assessor}</p>
       <table><thead><tr><th>Joint</th><th>Movement</th><th>Right</th><th>Left</th><th>Difference</th><th>Reference</th><th>Status</th></tr></thead><tbody>{romData.joints.flatMap((joint) => joint.movements.map((movement) => <tr key={`${joint.id}-${movement.movement}`}><td>{joint.label}</td><td>{movement.movement}</td><td>{movement.right}°</td><td>{movement.left}°</td><td>{Math.abs(movement.right - movement.left)}°</td><td>{movement.reference}°</td><td>{movement.status === 'review' ? 'Physio review' : 'Within reference'}</td></tr>))}</tbody></table>
-      <p className="assessment-print-note">Assessment findings are coaching information and are not a medical diagnosis.</p>
+      <p className="assessment-print-note">Reference flags and comments are from the manually authored example. They are not an automatic diagnosis or clearance. Automated backend calculation is a future goal, not an active service.</p>
     </div>
   )
 }
+
+export function AssessmentDomain({ id }) {
+  const domains = { bess: BessSection, imtp: ImtpSection, lowerBody: LowerBodySection, upperBody: UpperBodySection, jump: JumpSection, medBall: MedBallSection, aerobic: AerobicSection }
+  const Domain = domains[id]
+  if (!Domain) throw new Error('Choose an existing assessment domain.')
+  return <SingleDomainContext.Provider value><Domain /></SingleDomainContext.Provider>
+}
+
+export { PrintReport }
 
 export default function Assessment() {
   const [tab, setTab] = useState('overview')
@@ -799,7 +818,7 @@ export default function Assessment() {
 
   return (
     <div className="space-y-5 animate-fade-in assessment-screen">
-      <PrintReport member={member} />
+      <PrintReport />
 
       <header className="card p-5 border-l-4 border-tp-red">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
@@ -813,7 +832,7 @@ export default function Assessment() {
             <div className="flex flex-1 bg-tp-raised border border-tp-border rounded-lg p-1" aria-label="Assessment detail level">
               {['guided', 'advanced'].map((option) => <button key={option} type="button" onClick={() => setMode(option)} className={clsx('flex-1 min-w-0 min-h-10 px-2 sm:px-4 rounded text-xs font-semibold capitalize', mode === option ? 'bg-tp-red text-white' : 'text-tp-muted hover:text-tp-white')}>{option}</button>)}
             </div>
-            <button type="button" onClick={() => window.print()} className="w-10 h-10 sm:w-auto sm:px-4 rounded-lg border border-tp-border text-tp-soft hover:text-tp-white inline-flex items-center justify-center gap-2 text-xs flex-shrink-0" aria-label="Export assessment PDF"><Download size={14} /><span className="hidden sm:inline">Export PDF</span></button>
+            <button type="button" onClick={() => window.print()} className="w-10 h-10 sm:w-auto sm:px-4 rounded-lg border border-tp-border text-tp-soft hover:text-tp-white inline-flex items-center justify-center gap-2 text-xs flex-shrink-0" aria-label="Export original sample assessment PDF"><Download size={14} /><span className="hidden sm:inline">Export PDF</span></button>
           </div>
         </div>
         <div className="mt-4 pt-4 border-t border-tp-border flex items-center justify-between gap-3">

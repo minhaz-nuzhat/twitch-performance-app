@@ -1,53 +1,100 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, Clock, MessageCircle } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Clock, Coffee, Dumbbell, MessageCircle, ShieldCheck, Target } from 'lucide-react'
 import { useResearch } from './ResearchContext'
+import { DetailSheet, ProgressRing } from './Visuals'
+import './dashboard.css'
 
 export default function ResearchDashboard() {
   const { member, today } = useResearch()
+  const [detail, setDetail] = useState(null)
   const { workout, program } = member
   const finished = ['completed', 'partial'].includes(workout.status)
+  const active = workout.status === 'active'
   const awaiting = workout.feedback.status === 'pending'
-  const firstMetric = member.evidence.find((item) => item.recorded)
-  const day = new Date(`${today}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'long', month: 'short', day: 'numeric' })
-  const title = !member.hasPlan ? 'Your coach is preparing your first step' : member.restDay ? 'A day to recover' : finished ? 'Your work is recorded' : workout.status === 'active' ? 'Pick up where you left off' : program.sessionName
+  const reviewed = workout.feedback.status === 'reviewed'
+  const pendingReview = member.reviewRequested || awaiting
+  const trainingDay = member.hasPlan && !member.restDay
+  const session = finished && workout.snapshot ? workout.snapshot : program
+  const currentExercise = session.exercises[active ? workout.currentExercise : 0] || session.exercises[0]
+  const date = (value, options = { day: 'numeric', month: 'short' }) => new Date(value).toLocaleDateString('en-IN', options)
+  const title = !member.hasPlan ? 'Your first step, together' : member.restDay ? 'Make room for recovery' : finished ? 'Your session is saved' : session.sessionName
+  const status = !member.hasPlan ? 'Plan not assigned' : member.restDay ? 'Rest day' : finished ? workout.status === 'partial' ? 'Partial session' : 'Session complete' : active ? 'In progress' : 'Today’s session'
+  const action = !member.hasPlan ? 'Ask about my first session' : member.restDay ? 'Check in with Ravi' : finished ? 'View session summary' : active ? 'Continue session' : 'Open today’s session'
+  const feedbackLabel = awaiting ? 'Feedback awaiting review' : reviewed ? 'Feedback reviewed by Ravi' : 'Feedback not shared'
+  const HeroIcon = !member.hasPlan ? MessageCircle : member.restDay ? Coffee : finished ? Check : Dumbbell
+  const notePreview = member.coachReview.note.split(/(?<=[.!?])\s/)[0]
+
   return (
-    <div className="rp-page rp-stack">
-      <header>
-        <p className="rp-eyebrow">{day}</p>
-        <h1>Hi, {member.name.split(' ')[0]}.</h1>
-        <p className="rp-subtitle">A little direction. Progress that matters to you.</p>
+    <div className="vt-today">
+      <header className="vt-greeting">
+        <div><p className="vt-kicker">{date(`${today}T12:00:00`, { weekday: 'short', day: 'numeric', month: 'short' })}</p><h1>Hi, {member.name.split(' ')[0]}.</h1></div>
+        <span className="vt-avatar" aria-hidden="true">{member.initials}</span>
       </header>
-      <section className="rp-hero rp-stack" aria-labelledby="next-step">
-        <div className="rp-row"><span className="rp-pill">{finished ? 'Session saved' : member.restDay ? 'Rest day' : 'Your next action'}</span><span className="text-sm rp-muted">{member.hasPlan && !member.restDay ? `${program.duration} min` : 'Coach-led'}</span></div>
-        <h2 id="next-step" className="!text-2xl">{title}</h2>
-        {!member.hasPlan ? <><p className="rp-muted">Your setup is with Coach Ravi. Meet at the gym to agree on a starting point and baseline assessment before a plan is assigned.</p><Link className="rp-button" to="/experience/coach">Ask about my first session <ArrowRight size={17} /></Link></> :
-          member.restDay ? <><p className="rp-muted">No workout is prescribed today. Your next gym session is {new Date(`${member.nextSession}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}. Keep to the recovery plan you agreed with your coach.</p><Link className="rp-button" to="/experience/coach">Check in with my coach</Link></> :
-            finished ? <><p className="rp-muted">{workout.status === 'partial' ? 'You recorded a partial session. Unfinished work has not been marked complete.' : 'You recorded all prescribed sets.'} {awaiting ? 'Your feedback is waiting for Coach Ravi to review.' : 'Coach Ravi has reviewed your feedback.'}</p><Link className="rp-button" to="/experience/training">View my session summary <Check size={17} /></Link></> :
-              <><p className="rp-muted text-sm">{workout.status === 'active' ? `${program.sessionName} · ` : ''}{program.phase} · Week {program.week} of {program.totalWeeks}</p><p>{program.why}</p><Link className="rp-button" to="/experience/training">{workout.status === 'active' ? 'Continue my session' : 'Open today\'s session'} <ArrowRight size={17} /></Link></>}
-      </section>
-      <section className="rp-card rp-stack" aria-labelledby="coach-attention">
-        <div className="rp-row"><div className="flex gap-3 items-center"><span className="rounded-full bg-red-400/10 border border-red-300/30 text-red-200 w-11 h-11 flex items-center justify-center font-bold">CR</span><div><p className="rp-eyebrow !mb-0">Your assigned coach</p><h2 id="coach-attention">Ravi is in your corner</h2></div></div><MessageCircle size={20} className="rp-muted" /></div>
-        <blockquote className="text-base leading-relaxed">"{member.coachReview.note}"</blockquote>
-        <div className="rp-row"><p className="rp-muted text-xs">Coach note · {new Date(member.coachReview.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</p><Link className="rp-link text-sm" to="/experience/coach">Talk to Ravi <ArrowRight size={15} className="ml-1" /></Link></div>
-        {member.reviewRequested && <p className="rp-notice"><Clock size={16} className="inline mr-2" />Your latest check-in is awaiting review. This note is not a response to that check-in.</p>}
-      </section>
-      <section className="rp-stack" aria-labelledby="your-direction">
-        <div><p className="rp-eyebrow">Your direction</p><h2 id="your-direction">{member.goal}</h2><p className="rp-muted mt-2">{member.goalWhy}</p></div>
-        <div className="rp-grid">
-          <Link to="/experience/progress" className="rp-card">
-            <p className="rp-muted text-sm">Training consistency</p>
-            <p className="rp-stat mt-3">{member.completedSessions}<span className="rp-muted text-base font-normal"> / {member.plannedSessions} planned</span></p>
-            <p className="rp-muted text-sm mt-2">{member.plannedSessions ? 'In your current four-week block. Partial sessions count as attendance, not completed prescriptions.' : 'Your first block starts after your coach assigns a plan.'}</p>
-            <span className="rp-link text-sm mt-2">See my progress <ArrowRight size={15} className="ml-1" /></span>
-          </Link>
-          <Link to="/experience/evidence" className="rp-card">
-            <p className="rp-muted text-sm">{member.hasBaseline ? 'Understand the evidence' : 'Your starting point'}</p>
-            <h3 className="mt-3">{firstMetric ? firstMetric.interpretation : 'An assessment comes before comparison'}</h3>
-            <span className="rp-link text-sm mt-3">{member.hasBaseline ? 'See what was measured' : 'What happens at assessment'} <ArrowRight size={15} className="ml-1" /></span>
-          </Link>
+
+      <section className="vt-session" aria-labelledby="vt-next-step">
+        <div className="vt-session-top"><span className="vt-status">{active && trainingDay ? <Clock size={14} /> : null}{status}</span><span>{trainingDay ? `${session.duration} min` : 'Coach-led'}</span></div>
+        <div className="vt-session-body">
+          <div className="vt-session-copy">
+            <h2 id="vt-next-step">{title}</h2>
+            {!member.hasPlan ? <p>{member.hasBaseline ? 'Your baseline is ready. Meet Ravi to agree your first training plan.' : 'Meet Ravi to agree your starting point and baseline assessment.'}</p> :
+              member.restDay ? <p>Next session · {date(`${member.nextSession}T12:00:00`, { weekday: 'short', day: 'numeric', month: 'short' })}<br />Follow your agreed recovery plan.</p> :
+                finished ? <p>{workout.status === 'partial' ? 'Unfinished work stays unfinished.' : 'All prescribed sets recorded.'}<br />{feedbackLabel}</p> :
+                  <p>{session.phase}<br />Week {session.week} / {session.totalWeeks} · {session.exercises.length} exercises</p>}
+          </div>
+          <div className="vt-session-art">
+            <HeroIcon size={48} strokeWidth={1.5} aria-hidden="true" />
+            {trainingDay && !finished && <span>{active ? 'Now' : 'First up'}<strong>{currentExercise?.name}</strong></span>}
+          </div>
         </div>
+        <Link className="vt-primary" to={trainingDay ? '/experience/training' : '/experience/coach'}>{action}<ArrowRight size={19} aria-hidden="true" /></Link>
       </section>
-      <p className="rp-muted text-xs">Fictional research experience · Changes stay in this browser. Coach responses are simulated only when a researcher takes action.</p>
+
+      <section className="vt-direction" aria-labelledby="vt-goal">
+        <div className="vt-goal">
+          <p className="vt-kicker"><Target size={13} aria-hidden="true" /> Your direction</p>
+          <h2 id="vt-goal">{member.goal}</h2>
+          <button type="button" className="vt-text-button" onClick={() => setDetail('goal')}>Why this goal <ChevronRight size={16} aria-hidden="true" /></button>
+        </div>
+        <Link className="vt-attendance" to="/experience/progress" aria-label={`${member.completedSessions} of ${member.plannedSessions} planned sessions attended. View progress.`}>
+          <ProgressRing value={member.completedSessions} max={member.plannedSessions} size={86} label="Attendance" />
+          <span>4-week block <ChevronRight size={13} aria-hidden="true" /></span>
+        </Link>
+      </section>
+
+      <section className="vt-care" aria-labelledby="vt-care-heading">
+        <div className="vt-care-heading"><h2 id="vt-care-heading">Your care team</h2>{pendingReview && <span className="vt-pending"><Clock size={13} aria-hidden="true" /> Check-in pending</span>}</div>
+        <div className="vt-care-people">
+          <Link to="/experience/coach"><span className="vt-person-icon"><MessageCircle size={19} aria-hidden="true" /></span><span><strong>Coach Ravi</strong><small>{pendingReview ? 'Check-in awaiting review' : 'Message your coach'}</small></span><ChevronRight size={16} aria-hidden="true" /></Link>
+          <Link to="/experience/assessment"><span className="vt-person-icon vt-physio"><ShieldCheck size={19} aria-hidden="true" /></span><span><strong>Physio</strong><small>Movement & ROM</small></span><ChevronRight size={16} aria-hidden="true" /></Link>
+        </div>
+        <button type="button" className="vt-note" onClick={() => setDetail('coach')} aria-label="Read Ravi’s full coach note">
+          <span><strong>Ravi’s note · {date(member.coachReview.at)}</strong><span className="vt-note-preview">{notePreview}</span></span><ChevronRight size={18} aria-hidden="true" />
+        </button>
+      </section>
+
+      <nav className="vt-records" aria-label="Assessments and personal metrics">
+        <Link to="/experience/assessment">Full assessment<ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link to="/experience/evidence">My measurements<ArrowRight size={16} aria-hidden="true" /></Link>
+      </nav>
+
+      <DetailSheet open={detail !== null} onClose={() => setDetail(null)} title={detail === 'coach' ? 'Ravi’s coach note' : 'Your direction'}>
+        {detail === 'coach' ? <div className="vt-sheet-content">
+          <p className="vt-kicker">Coach Ravi · {date(member.coachReview.at)}</p>
+          <blockquote>{member.coachReview.note}</blockquote>
+          {pendingReview && <p className="rp-notice">Your latest check-in is awaiting review. This note is not a response to that check-in.</p>}
+          {finished && <p>{feedbackLabel}.</p>}
+          <Link className="vt-primary" to="/experience/coach" onClick={() => setDetail(null)}>Talk to Ravi <ArrowRight size={18} /></Link>
+        </div> : <div className="vt-sheet-content">
+          <h3>{member.goal}</h3>
+          <p>{member.goalWhy}</p>
+          <h3>Current milestone</h3><p>{member.milestone}</p>
+          {member.hasPlan && <><h3>How your session helps</h3><p>{program.why}</p></>}
+          <h3>What attendance means</h3>
+          <p>{member.plannedSessions ? `${member.completedSessions} of ${member.plannedSessions} planned sessions in your current four-week block. Partial sessions count as attendance, not completed prescriptions.` : 'Your first block starts after your coach assigns a plan.'}</p>
+          <Link className="vt-primary" to="/experience/progress" onClick={() => setDetail(null)}>See my progress <ArrowRight size={18} /></Link>
+        </div>}
+      </DetailSheet>
     </div>
   )
 }

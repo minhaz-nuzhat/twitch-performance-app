@@ -1,13 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, ClipboardCheck, Settings, Utensils } from 'lucide-react'
+import { ArrowRight, CalendarDays, ClipboardCheck, Info, Ruler, Settings, TrendingUp, Utensils } from 'lucide-react'
 import { useResearch } from './ResearchContext'
+import { DetailSheet } from './Visuals'
 
 export function CoachMessages() {
   const { member, dispatch, storageError } = useResearch()
   const [text, setText] = useState('')
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
+  const [about, setAbout] = useState(false)
+  const conversation = useRef(null)
+  useEffect(() => { if (conversation.current) conversation.current.scrollTop = conversation.current.scrollHeight }, [member.messages.length])
   const send = (event) => {
     event.preventDefault()
     setError('')
@@ -18,19 +22,18 @@ export function CoachMessages() {
     } catch (failure) { setError(failure.message) }
   }
   return (
-    <div className="rp-page rp-stack">
-      <header><p className="rp-eyebrow">Your assigned in-gym coach</p><h1>Talk to Ravi.</h1><p className="rp-subtitle">Questions, feedback, or a change of plans. You can also speak to Ravi on the gym floor.</p></header>
-      <div className="rp-notice">{member.reviewRequested ? 'Your latest check-in is awaiting coach review.' : `Latest coach review: ${new Date(member.coachReview.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}.`} Messages do not imply an immediate response. For urgent symptoms, seek appropriate professional help.</div>
-      <section aria-label="Conversation with Coach Ravi" className="rp-stack" role="log" aria-live="polite">
+    <div className="rp-page rp-chat">
+      <header className="rp-compact-heading"><div><h1>Coach Ravi</h1><p className="rp-muted text-xs">Your training coach · {member.reviewRequested ? 'Review pending' : 'No pending review'}</p></div><button type="button" className="rp-icon-button" aria-label="About your care team" onClick={() => setAbout(true)}><Info size={20} /></button></header>
+      <section ref={conversation} aria-label="Conversation with Coach Ravi" className="rp-chat-log" role="log" aria-live="polite">
         {member.messages.map((message) => <article key={message.id} className={`rp-message ${message.sender === 'member' ? 'mine' : ''}`}><p className="text-xs font-bold mb-2">{message.sender === 'coach' ? 'Coach Ravi' : 'You'}</p><p>{message.text}</p><p className="rp-muted text-xs mt-2">{new Date(message.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p></article>)}
       </section>
-      <form className="rp-card rp-stack" onSubmit={send}>
-        <label className="rp-field">Message your coach<textarea value={text} onChange={(event) => setText(event.target.value)} className="rp-input min-h-28" placeholder="Use fictional details in this prototype." maxLength={2000} /></label>
-        <button type="submit" className="rp-button">Send message <ArrowRight size={17} /></button>
-        {error && <p role="alert" className="rp-error">{error}</p>}
-        {status && <p role="status" className="rp-muted">{storageError ? 'Message added for this tab only; it may be lost on refresh. Awaiting coach review.' : status}</p>}
+      {error && <p role="alert" className="rp-error">{error}</p>}
+      {status && <p role="status" className="rp-muted text-xs">{storageError ? 'This tab only; may be lost on refresh.' : status}</p>}
+      <form className="rp-chat-compose" onSubmit={send}>
+        <label className="rp-field"><span className="sr-only">Message your coach</span><textarea rows={2} value={text} onChange={(event) => setText(event.target.value)} className="rp-input" placeholder="Message Ravi…" maxLength={2000} /></label>
+        <button type="submit" className="rp-button !px-3" aria-label="Send message"><ArrowRight size={20} /></button>
       </form>
-      <p className="rp-muted text-xs">Research prototype: a coach response appears only when the researcher uses the connected coach experience. There is no live messaging service.</p>
+      <DetailSheet open={about} onClose={() => setAbout(false)} title="Your care team"><h3>Coach Ravi</h3><p>Training plans, technique and session feedback. A response appears only when a researcher uses the coach workspace; this is not live messaging.</p><h3>Gym physio</h3><p>Movement evaluation and detailed assessment interpretation, coordinated with your coach.</p><Link className="rp-button" to="/experience/assessment" onClick={() => setAbout(false)}><Ruler size={18} /> Full assessment example</Link><p>For urgent symptoms, seek appropriate professional help rather than waiting for a message.</p></DetailSheet>
     </div>
   )
 }
@@ -38,13 +41,18 @@ export function CoachMessages() {
 export function Nutrition() {
   const { member } = useResearch()
   const [preference, setPreference] = useState('all')
+  const [mealIndex, setMealIndex] = useState(0)
+  const [about, setAbout] = useState(false)
+  const meal = member.nutrition.meals[mealIndex]
   return (
     <div className="rp-page rp-stack">
-      <header><p className="rp-eyebrow">Alongside your training</p><h1>Eat in a way that fits your day.</h1><p className="rp-subtitle">{member.nutrition.title}</p></header>
-      <section className="rp-card rp-stack"><h2>Direction from your coaching team</h2><p>{member.nutrition.note}</p><p className="rp-muted">No food needs to be logged to complete your workout. Let your coach know about preferences, allergies, or practical constraints in person.</p><Link className="rp-link" to="/experience/coach">Discuss my nutrition plan <ArrowRight size={16} className="ml-1" /></Link></section>
+      <header className="rp-compact-heading"><h1>Meal ideas</h1><button type="button" className="rp-icon-button" aria-label="Nutrition guidance from your team" onClick={() => setAbout(true)}><Info size={20} /></button></header>
+      <nav className="rp-choice-row" aria-label="Choose a meal">{member.nutrition.meals.map((item, index) => <button key={item.name} type="button" aria-pressed={mealIndex === index} onClick={() => setMealIndex(index)}>{item.name === 'Around training' ? 'Training' : item.name}</button>)}</nav>
+      <div className="rp-meal-art" aria-hidden="true"><svg width="170" height="140" viewBox="0 0 170 140"><ellipse cx="85" cy="85" rx="66" ry="25" fill="#394e43" stroke="#9bc6a8" strokeWidth="3" /><path d="M20 85Q25 130 85 131Q145 130 150 85" fill="#243b31" stroke="#9bc6a8" strokeWidth="3" /><path d="M56 77Q35 41 70 35Q83 56 56 77M93 71Q87 28 120 33Q125 57 93 71" fill="#91b883" /><circle cx="80" cy="83" r="13" fill="#e1ba7d" /><circle cx="112" cy="90" r="11" fill="#c58e76" /></svg></div>
+      {meal && <section className="rp-stack !gap-2"><h2>{meal.name}</h2><p className="rp-muted text-xs">{meal.time}</p><p className="text-lg">{preference === 'vegetarian' ? meal.items.replace('dal or chicken', 'dal or paneer').replace('paneer or fish', 'paneer or chickpeas') : meal.items}</p></section>}
       <label className="rp-field">Browse meal ideas<select className="rp-input" value={preference} onChange={(event) => setPreference(event.target.value)}><option value="all">All examples</option><option value="vegetarian">Vegetarian examples</option></select></label>
-      {member.nutrition.meals.map((meal) => <article key={meal.name} className="rp-card rp-stack !gap-3"><div className="rp-row"><h2>{meal.name}</h2><Utensils size={18} className="rp-muted" /></div><p className="rp-muted text-sm">{meal.time}</p><p>{preference === 'vegetarian' ? meal.items.replace('dal or chicken', 'dal or paneer').replace('paneer or fish', 'paneer or chickpeas') : meal.items}</p><p className="rp-muted text-sm">{meal.why}</p></article>)}
-      <p className="rp-notice">Keep water available and follow any individualized advice from a qualified professional. These fictional examples do not account for medical conditions or allergies.</p>
+      <button type="button" className="rp-secondary" onClick={() => setAbout(true)}>Why this helps <ArrowRight size={17} /></button>
+      <DetailSheet open={about} onClose={() => setAbout(false)} title="Nutrition guidance"><h3>{member.nutrition.title}</h3><p>{member.nutrition.note}</p>{meal && <p>{meal.why}</p>}<p>Illustrative meal ideas, not a medical diet or portion prescription. Discuss allergies, specialist needs and preferences with a qualified professional.</p><Link className="rp-button" to="/experience/coach" onClick={() => setAbout(false)}>Discuss with my coach</Link></DetailSheet>
     </div>
   )
 }
@@ -52,30 +60,32 @@ export function Nutrition() {
 export function More() {
   const { member } = useResearch()
   const destinations = [
-    ['/experience/evidence', 'Assessments and science', 'What was measured, what it means, and how it informs your plan.', ClipboardCheck],
-    ['/experience/nutrition', 'Nutrition', 'Practical meal ideas and direction alongside your training.', Utensils],
-    ['/experience/account', 'Preferences and privacy', 'Detail level, optional check-ins, research choice, and local data.', Settings],
-    ['/experience/coach', 'Schedule and availability', 'Ask your coach about moving a session or training while traveling.', CalendarDays],
+    ['/experience/assessment', 'Full assessment report', 'Performance · physio ROM · print/PDF', ClipboardCheck],
+    ['/experience/evidence', 'My check-in measurements', 'Baseline, latest result and target', TrendingUp],
+    ['/experience/nutrition', 'Nutrition', 'Meal ideas and team guidance', Utensils],
+    ['/experience/account', 'Preferences and privacy', 'Detail level, images and research choices', Settings],
+    ['/experience/coach', 'Schedule and availability', 'Arrange a change with your coach', CalendarDays],
   ]
-  return <div className="rp-page rp-stack"><header><p className="rp-eyebrow">Your experience</p><h1>A little more support.</h1><p className="rp-subtitle">{member.name} · {member.sport}</p></header>{destinations.map(([to, title, detail, Icon]) => <Link key={title} to={to} className="rp-card flex gap-4 items-start"><Icon size={22} className="text-red-300 shrink-0" /><div className="flex-1"><h2>{title}</h2><p className="rp-muted mt-2">{detail}</p></div><ArrowRight size={18} className="shrink-0 mt-1" /></Link>)}</div>
+  return <div className="rp-page rp-stack"><header className="rp-compact-heading"><h1>More</h1><span className="rp-muted text-sm">{member.name.split(' ')[0]}</span></header>{destinations.map(([to, title, detail, Icon]) => <Link key={title} to={to} className="rp-menu-row"><Icon size={22} className="text-red-300 shrink-0" /><div className="flex-1"><strong>{title}</strong><small>{detail}</small></div><ArrowRight size={18} className="shrink-0" /></Link>)}</div>
 }
 
 export function Account() {
   const { member, dispatch, storageError } = useResearch()
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
+  const [details, setDetails] = useState(false)
   const preference = (patch) => {
     setError('')
     try { dispatch({ type: 'SET_PREFERENCES', memberId: member.id, patch }); setStatus('Preference updated in this prototype.') }
     catch (failure) { setError(failure.message) }
   }
-  return <div className="rp-page rp-stack"><header><p className="rp-eyebrow">Your choices</p><h1>Make it work for you.</h1><p className="rp-subtitle">{member.name} · Assigned to Coach Ravi</p></header>
-    <section className="rp-card rp-stack"><h2>Performance detail</h2><p className="rp-muted">Same evidence. A different place to start.</p><div className="rp-tabs">{['guided', 'advanced'].map((mode) => <button key={mode} className="capitalize" aria-pressed={member.preferences.insightMode === mode} onClick={() => preference({ insightMode: mode })}>{mode}</button>)}</div>
-      <label className="flex gap-3 items-start min-h-12"><input type="checkbox" checked={member.preferences.photoCheckIns} onChange={(event) => preference({ photoCheckIns: event.target.checked })} /><span>Show optional visual progress check-ins. Only use sample images in this demo.</span></label>
-      <label className="flex gap-3 items-start min-h-12"><input type="checkbox" checked={member.preferences.researchConsent} onChange={(event) => preference({ researchConsent: event.target.checked })} /><span>Optional fictional research preference. Changing this does not enroll anyone in research or send data anywhere.</span></label>
+  return <div className="rp-page rp-stack"><header className="rp-compact-heading"><h1>Preferences</h1><button className="rp-icon-button" type="button" onClick={() => setDetails(true)} aria-label="Privacy and accessibility details"><Info size={20} /></button></header>
+    <section className="rp-card rp-stack"><h2>Performance detail</h2><div className="rp-choice-row">{['guided', 'advanced'].map((mode) => <button key={mode} className="capitalize" aria-pressed={member.preferences.insightMode === mode} onClick={() => preference({ insightMode: mode })}>{mode}</button>)}</div>
+      <label className="flex gap-3 items-center min-h-12"><input type="checkbox" checked={member.preferences.photoCheckIns} onChange={(event) => preference({ photoCheckIns: event.target.checked })} /><span>Optional sample-image check-ins</span></label>
+      <label className="flex gap-3 items-center min-h-12"><input type="checkbox" checked={member.preferences.researchConsent} onChange={(event) => preference({ researchConsent: event.target.checked })} /><span>Optional research preference</span></label>
     </section>
-    <section className="rp-card rp-stack"><h2>About your data in this prototype</h2><p className="rp-muted">Fictional profiles, messages, workout logs, and sample images are stored in this browser. There is no server, wearable sync, billing, or background analytics. This browser can be shared: do not enter real personal or health information.</p><p className="rp-muted">Research controls provide per-persona restart and full local prototype reset. Resetting removes prototype check-ins and messages from this browser, not data in a real coaching service.</p><Link className="rp-link" to="/research">Open demo data controls</Link></section>
-    <section className="rp-card rp-stack"><h2>Accessibility and display</h2><p className="rp-muted">The prototype respects your device's text size and reduced-motion preference. The dark theme is the current design direction; it is not an accessibility preference you must agree to.</p></section>
+    <button type="button" className="rp-menu-row text-left" onClick={() => setDetails(true)}><Settings size={22} /><div className="flex-1"><strong>Data & accessibility</strong><small>Local storage, reset and display</small></div><ArrowRight size={18} /></button>
+    <DetailSheet open={details} onClose={() => setDetails(false)} title="Data & accessibility"><p>Use fictional information and images only. Profiles, messages and logs stay in this browser. There is no backend, wearable connection, billing or research analytics collection.</p><p>The research toggle does not enroll anyone or send data. Image check-ins are optional and are not analyzed.</p><p>Text can grow with device settings and content remains scrollable when needed. Reduced-motion preferences are respected.</p><Link className="rp-button" to="/research" onClick={() => setDetails(false)}>Open demo data controls</Link></DetailSheet>
     {status && <p role="status" className="rp-notice">{storageError ? 'Updated for this tab only; see the storage warning.' : status}</p>}{error && <p role="alert" className="rp-error">{error}</p>}
   </div>
 }

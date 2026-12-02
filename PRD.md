@@ -66,6 +66,34 @@ desktop/keyboard use.
 State-transition regression tests use Node's built-in runner:
 `npm test` (no additional test dependencies).
 
+#### Phone-first visual review iteration
+
+The member shell is a viewport-height application, not a document-length feed.
+Today uses a compact next-session visual, actual attendance ring, goal rail and
+coach/physio care-team shortcuts. Full explanations open in accessible sheets.
+Short screens and enlarged text retain scrolling rather than clipping controls.
+Chat has its own conversation scroll and composer; meal ideas use one selected
+meal rather than a stacked meal feed. The connected workout, progress/evidence
+and coach workflows remain available in their existing layouts. The one-set
+workout and single-metric progress refinements are follow-up work, not part of
+this published iteration.
+
+The detailed assessment is a distinct destination at `#/experience/assessment`
+(and `#/coach/assessment` for staff). It preserves the original named sample,
+Lavanya C, rather than silently presenting those cricket measurements as
+another persona's results. All seven performance domains and all 26 physio ROM
+measurements across six joints remain available. Print/save-PDF includes the
+entire report and raw performance datasets irrespective of the selected tab.
+Personal check-in measurements remain separate and retain their existing state.
+
+Today, coaches and the in-gym physio manually calculate/evaluate the detailed
+assessment. The coach owns training prescription; the physio evaluates movement
+findings in coordination with the coach. Backend calculation is a future goal,
+not an implemented service or an automatic clinical interpretation. Source
+reference flags and comments remain attributed to the manually prepared example.
+There is no new physio authentication/workspace or simulated personal physio
+sign-off in this iteration.
+
 Twitch Performance currently operates with PowerBI dashboards fed by manually entered data per member. This process is slow, error-prone, non-scalable, and disconnected from the actual training loop.
 
 The goal is to build a **fully automated, end-to-end performance platform** where:

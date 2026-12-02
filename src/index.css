@@ -23,6 +23,21 @@
   .assessment-print-only th, .assessment-print-only td { border: 1px solid #d1d5db; padding: 5px; text-align: left; vertical-align: top; }
   .assessment-print-only th { background: #f3f4f6; }
   .assessment-print-note { margin-top: 16px !important; font-style: italic; color: #4b5563; }
+  body:has(.assessment-print-only) #root *:has(.assessment-print-only) {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body:has(.assessment-print-only) #root *:not(:has(.assessment-print-only)):not(.assessment-print-only):not(.assessment-print-only *) {
+    display: none !important;
+  }
+  .assessment-print-only { position: static !important; inset: auto !important; height: auto !important; overflow: visible !important; }
+  .assessment-print-only tr { break-inside: avoid; }
+  .assessment-print-only thead { display: table-header-group; }
 }
 
 @layer base {
