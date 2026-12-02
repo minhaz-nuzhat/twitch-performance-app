@@ -7,6 +7,65 @@
 
 ## 1. Vision & Problem Statement
 
+### Research prototype entry points
+
+The public homepage (`#/`) is a facilitator launcher, not the proposed
+member-facing home. It offers five fictional client journeys (everyday fitness,
+recreational sport, competitive athlete, longevity, and returning to training)
+and one employed in-gym coach. No deployed services or credentials are required.
+
+The phone-first member experience starts at `#/experience`; setup is at
+`#/experience/setup`. Its Today, Train, Progress, Coach, and More navigation is
+shared with a desktop layout. Detailed evidence, nutrition, and preferences are
+secondary destinations. The connected staff workspace is at `#/coach`.
+The original implementation remains available at `#/login`, `#/dashboard`,
+and `#/trainer` for comparison.
+
+Each persona has distinct goals, prescriptions, measured/self-reported evidence,
+coaching notes, and practical meal examples. Member actions and staff review,
+measurement entry, plan edits, and messages share one local state model.
+Submitted feedback is not marked reviewed until the coach explicitly reviews
+it. Changing roles does not reset that state.
+
+The launcher and separate `#/research` controls support six repeatable starts:
+ready to train, just joined, awaiting feedback review, coach follow-up, rest day,
+and waiting for a plan. Fresh starts replace only the chosen persona. Resume
+preserves their work. Full research reset clears all five personas' changes
+without changing legacy-demo data. The reference date stays fixed for a study
+run; full reset refreshes it. Baselines and latest fixtures are dated relative
+to that reference, with future reassessment dates shown separately.
+
+Onboarding saves each step locally and separates required coaching permission
+from unchecked optional research and visual-check-in choices. New joiners have
+no assigned plan or invented baseline. Recording one measurement establishes
+only that measure; unrecorded measures remain pending.
+
+Workout state includes per-set actuals, corrections, skipped/unfinished sets,
+readiness, warm-up/cool-down checklists, rest deadline, and session feedback.
+Partial sessions are distinguished from completed prescriptions. Readiness is
+context for discussion, not automated medical clearance or a load adjustment.
+The timer recalculates from a timestamp when returning to the app. A coach
+cannot silently rewrite an active session. Completed actuals are retained when
+editing the next prescription.
+
+Data is stored under `tp_research_prototype_v1` in localStorage. Reload and
+same-origin tab changes preserve/synchronize it; storage failures are surfaced
+instead of claiming persistence. All participants must use fictional personal,
+health, and image content. Optional sample-image check-ins have a 1 MB limit
+and can be deleted. There is no backend, real messaging, wearable integration,
+payment service, upload pipeline, clinical diagnosis, push reminder, or research
+analytics collection. These screens cannot demonstrate clinical safety, training
+effectiveness, actual staff response times, or production reliability.
+
+Research controls contain neutral task prompts and observation goals, separate
+from the participant UI. Validate comprehension, next-action findability,
+perceived coach attention, logging effort, and evidence interpretation without
+giving participants a button-by-button solution. Test both narrow phones and
+desktop/keyboard use.
+
+State-transition regression tests use Node's built-in runner:
+`npm test` (no additional test dependencies).
+
 Twitch Performance currently operates with PowerBI dashboards fed by manually entered data per member. This process is slow, error-prone, non-scalable, and disconnected from the actual training loop.
 
 The goal is to build a **fully automated, end-to-end performance platform** where:

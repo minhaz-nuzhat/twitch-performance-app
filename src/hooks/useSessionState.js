@@ -1,10 +1,12 @@
 import { useState, useCallback, useEffect } from 'react'
+import { useAuth } from '../context/AuthContext'
+import { getDemoSessionStorageKey } from '../data/demoPersonas'
 
 const STORAGE_KEY = 'tp_session_state_v1'
 
-function loadState() {
+function loadState(storageKey) {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {}
+    return JSON.parse(localStorage.getItem(storageKey)) ?? {}
   } catch {
     return {}
   }
@@ -15,11 +17,13 @@ function loadState() {
  * survey) and archives completed sessions with their logged exercise values.
  */
 export function useSessionState(sessionId) {
-  const [state, setState] = useState(loadState)
+  const { user } = useAuth()
+  const storageKey = user?.demoPersonaId ? getDemoSessionStorageKey(user.demoPersonaId) : STORAGE_KEY
+  const [state, setState] = useState(() => loadState(storageKey))
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-  }, [state])
+    localStorage.setItem(storageKey, JSON.stringify(state))
+  }, [state, storageKey])
 
   const active = state[sessionId] ?? null
 

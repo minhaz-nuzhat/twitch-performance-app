@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom'
 import TrainerSidebar from './TrainerSidebar'
 import TrainerBottomNav from './TrainerBottomNav'
 import TrainerTopBar from './TrainerTopBar'
+import PrototypeBar from './PrototypeBar'
 
 export default function TrainerShell() {
   return (
@@ -12,6 +13,7 @@ export default function TrainerShell() {
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <TrainerTopBar />
+        <PrototypeBar />
         <main className="flex-1 overflow-y-auto pb-20 lg:pb-6">
           <div className="max-w-5xl mx-auto px-4 py-6">
             <Outlet />

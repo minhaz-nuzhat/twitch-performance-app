@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import { mockMember } from '../data/mockData'
 import { mockTrainer } from '../data/mockTrainerData'
+import { getDemoPersona, getDemoSessionStorageKey } from '../data/demoPersonas'
 
 // ─────────────────────────────────────────────────────────────
 // AuthContext — dummy auth backed by localStorage.
@@ -46,6 +47,44 @@ export function AuthProvider({ children }) {
     return sessionUser
   }
 
+  const startDemo = (personaId, { onboarding = false } = {}) => {
+    const persona = getDemoPersona(personaId)
+    if (!persona) throw new Error('Unknown demo persona')
+    if (personaId === 'coach' && onboarding) throw new Error('Member onboarding is not available for coaches')
+
+    const sessionUser = personaId === 'coach'
+      ? { ...mockTrainer, role: 'trainer', demoPersonaId: personaId }
+      : {
+          ...mockMember,
+          id: `demo_${personaId}`,
+          name: persona.name,
+          age: persona.age,
+          email: `${personaId}@example.com`,
+          avatarInitials: persona.initials,
+          sport: persona.sport,
+          position: persona.position,
+          role: 'member',
+          demoPersonaId: personaId,
+          onboardingCompleted: !onboarding,
+          clientProfile: {
+            ...mockMember.clientProfile,
+            primaryGoal: persona.primaryGoal,
+            athleteContext: persona.athleteContext,
+            trainingAge: persona.trainingAge,
+            seasonPhase: persona.seasonPhase,
+          },
+          preferences: {
+            ...mockMember.preferences,
+            insightMode: persona.insightMode,
+            researchConsent: false,
+          },
+        }
+
+    localStorage.setItem('tp_session', JSON.stringify(sessionUser))
+    localStorage.removeItem(getDemoSessionStorageKey(personaId))
+    setUser(sessionUser)
+  }
+
   const logout = () => {
     localStorage.removeItem('tp_session')
     localStorage.removeItem('tp_token')
@@ -74,7 +113,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, updateUser, updatePreferences, loading }}>
+    <AuthContext.Provider value={{ user, login, startDemo, logout, updateUser, updatePreferences, loading }}>
       {children}
     </AuthContext.Provider>
   )

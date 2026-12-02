@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext'
 import AppShell      from './components/layout/AppShell'
 import TrainerShell  from './components/layout/TrainerShell'
 import Login         from './pages/Login'
+import PrototypeHome from './pages/PrototypeHome'
 import Dashboard     from './pages/ClientDashboard'
 import Performance   from './pages/Performance'
 import Training      from './pages/Training'
@@ -30,6 +31,16 @@ import TrainerMessages      from './pages/trainer/TrainerMessages'
 import TrainerAnalytics     from './pages/trainer/TrainerAnalytics'
 import CoachUpload          from './pages/trainer/CoachUpload'
 import UserFlow             from './pages/UserFlow'
+import { ResearchProvider } from './research/ResearchContext'
+import ResearchLayout from './research/Layout'
+import ResearchDashboard from './research/Dashboard'
+import ResearchOnboarding from './research/Onboarding'
+import Workout from './research/Workout'
+import CoachWorkspace from './research/CoachWorkspace'
+import ResearchProgress from './research/Progress'
+import Evidence from './research/Evidence'
+import ResearchControls from './research/ResearchControls'
+import { Account, CoachMessages, More, Nutrition as ResearchNutrition } from './research/MemberPages'
 
 // ── Auth guards ───────────────────────────────────────────────
 function RequireAuth() {
@@ -42,7 +53,7 @@ function RequireAuth() {
       </div>
     </div>
   )
-  return user ? <Outlet /> : <Navigate to="/login" replace />
+  return user ? <Outlet /> : <Navigate to="/" replace />
 }
 
 function RequireMember() {
@@ -59,7 +70,7 @@ function RequireOnboarding() {
 
 function RequireTrainer() {
   const { user } = useAuth()
-  if (user?.role !== 'trainer') return <Navigate to="/" replace />
+  if (user?.role !== 'trainer') return <Navigate to="/dashboard" replace />
   return <Outlet />
 }
 
@@ -71,7 +82,21 @@ function AppRoutes() {
   return (
     <Routes>
       {/* Public */}
+      <Route path="/" element={<PrototypeHome />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/research" element={<ResearchControls />} />
+      <Route element={<ResearchLayout />}>
+        <Route path="/experience" element={<ResearchDashboard />} />
+        <Route path="/experience/setup" element={<ResearchOnboarding />} />
+        <Route path="/experience/training" element={<Workout />} />
+        <Route path="/experience/progress" element={<ResearchProgress />} />
+        <Route path="/experience/evidence" element={<Evidence />} />
+        <Route path="/experience/coach" element={<CoachMessages />} />
+        <Route path="/experience/nutrition" element={<ResearchNutrition />} />
+        <Route path="/experience/more" element={<More />} />
+        <Route path="/experience/account" element={<Account />} />
+        <Route path="/coach" element={<CoachWorkspace />} />
+      </Route>
 
       {/* Protected */}
       <Route element={<RequireAuth />}>
@@ -80,7 +105,7 @@ function AppRoutes() {
               <Route path="/onboarding" element={<Onboarding />} />
               <Route element={<RequireOnboarding />}>
                 <Route element={<AppShell />}>
-                  <Route path="/"            element={<Dashboard   />} />
+                  <Route path="/dashboard"   element={<Dashboard   />} />
                   <Route path="/performance" element={<Performance />} />
                   <Route path="/training"    element={<Training    />} />
                   <Route path="/nutrition"   element={<Nutrition   />} />
@@ -121,9 +146,11 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
-      <HashRouter>
-        <AppRoutes />
-      </HashRouter>
+      <ResearchProvider>
+        <HashRouter>
+          <AppRoutes />
+        </HashRouter>
+      </ResearchProvider>
     </AuthProvider>
   )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Activity, Check, ChevronLeft, ChevronRight, Dumbbell,
   HeartPulse, Plane, ShieldCheck, Sparkles, Trophy, Zap,
@@ -13,7 +13,7 @@ const DIRECTION_OPTIONS = [
   { id: 'everyday-performance', icon: Dumbbell, title: 'Build strength and fitness', description: 'Get measurably stronger, fitter and more resilient for everyday life.' },
   { id: 'sport-performance', icon: Trophy, title: 'Perform better in my sport', description: 'Develop the physical qualities that transfer to competition and match demands.' },
   { id: 'performance-pathway', icon: Zap, title: 'Train toward athletic performance', description: 'Move from general training into structured, test-led athletic development.' },
-  { id: 'longevity', icon: HeartPulse, title: 'Build long-term capacity', description: 'Protect strength, movement quality and work capacity across the years.' },
+  { id: 'longevity', icon: HeartPulse, title: 'Stay strong and active for life', description: 'Build lasting strength, mobility and everyday capacity for healthy ageing.' },
 ]
 
 const CONTEXT_OPTIONS = [
@@ -125,7 +125,7 @@ export default function ClientOnboarding() {
         recordedAt: new Date().toISOString(),
       },
     })
-    navigate('/', { replace: true })
+    navigate('/dashboard', { replace: true })
   }
 
   if (welcome) {
@@ -145,7 +145,8 @@ export default function ClientOnboarding() {
               <span className="font-bold text-lg">Twitch<span className="text-tp-red">.</span></span>
               <span className="text-tp-muted text-xs border-l border-tp-border pl-2">Performance</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link to="/" className="text-tp-soft text-xs underline underline-offset-4 mr-3 min-h-10 inline-flex items-center">Prototype home</Link>
               <span className="w-7 h-7 rounded-full bg-tp-red/15 border border-tp-red/25 flex items-center justify-center text-tp-red text-[10px] font-bold">{user?.trainer?.avatarInitials ?? 'C'}</span>
               <span className="hidden sm:block text-tp-soft text-xs">Invited by {user?.trainer?.name ?? 'your coach'}</span>
             </div>
@@ -191,7 +192,7 @@ export default function ClientOnboarding() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
         <header className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2"><Zap size={20} className="text-tp-red fill-tp-red" /><span className="font-bold">Twitch<span className="text-tp-red">.</span></span><span className="text-tp-muted text-xs border-l border-tp-border pl-2">Your setup</span></div>
-          <p className="text-tp-muted text-xs">About 3 minutes</p>
+          <Link to="/" className="text-tp-soft text-xs underline underline-offset-4 min-h-10 inline-flex items-center">Prototype home</Link>
         </header>
 
         <div className="mt-7">

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Zap, Eye, EyeOff, AlertCircle, Sparkles } from 'lucide-react'
 
@@ -17,8 +17,8 @@ export default function Login() {
     setError('')
     setLoading(true)
     try {
-      await login(email, password)
-      navigate('/')
+      const sessionUser = await login(email, password)
+      navigate(sessionUser.role === 'trainer' ? '/trainer' : '/dashboard')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -53,6 +53,7 @@ export default function Login() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-64 bg-tp-red/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="flex-1 flex flex-col items-center justify-center px-4 relative z-10">
+        <Link to="/" className="text-tp-soft text-sm underline underline-offset-4 my-5">Back to prototype home</Link>
         {/* Logo */}
         <div className="mb-10 flex flex-col items-center">
           <div className="flex items-center gap-3 mb-3">

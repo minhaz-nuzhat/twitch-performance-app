@@ -5,7 +5,7 @@ import clsx from 'clsx'
 import { useAuth } from '../../context/AuthContext'
 
 const TABS = [
-  { to: '/',           label: 'Home',       icon: LayoutDashboard, end: true },
+  { to: '/dashboard',  label: 'Home',       icon: LayoutDashboard, end: true },
   { to: '/training',   label: 'Training',   icon: Dumbbell                   },
   { to: '/nutrition',  label: 'Nutrition',  icon: Utensils                   },
   { to: '/progress',   label: 'Progress',   icon: TrendingUp                 },
@@ -50,7 +50,7 @@ export default function BottomNav() {
         <NavLink
           key={to}
           to={to}
-          end={to === '/'}
+          end={to === '/dashboard'}
           className={({ isActive }) =>
             clsx(
               'flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-all duration-150 min-w-0',

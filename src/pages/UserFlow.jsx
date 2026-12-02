@@ -10,7 +10,7 @@ const MEMBER = [
     actions: ['Enter credentials', 'Click demo card to auto-fill', 'Redirected to Dashboard'],
   },
   {
-    step: 2, icon: '🏠', page: 'Dashboard', route: '/#/',
+    step: 2, icon: '🏠', page: 'Dashboard', route: '/#/dashboard',
     desc: 'Daily home base. Score ring animates on load. AI insight card. 3 quick-access cards.',
     actions: ['View composite score + tier badge', 'Read AI insight + priority callout', 'Access session, nutrition, alerts'],
   },
@@ -430,7 +430,7 @@ export default function UserFlow() {
         <div className="mt-10 text-center">
           <p className="text-[#333] text-xs">Twitch Performance · Frontend v0.1 · All flows are mock data backed · Backend integration ready</p>
           <div className="flex items-center justify-center gap-4 mt-3">
-            <Link to="/" className="text-[#e63946] text-xs hover:text-[#ff4757] transition-colors">Member Demo →</Link>
+            <Link to="/dashboard" className="text-[#e63946] text-xs hover:text-[#ff4757] transition-colors">Member Demo →</Link>
             <Link to="/login" className="text-[#f59e0b] text-xs hover:opacity-80 transition-opacity">Trainer Demo →</Link>
           </div>
         </div>

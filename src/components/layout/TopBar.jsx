@@ -7,7 +7,7 @@ import AgentPanel from '../AgentPanel'
 import clsx from 'clsx'
 
 const ROUTE_LABELS = {
-  '/':            'Dashboard',
+  '/dashboard':   'Dashboard',
   '/training':    'Training',
   '/nutrition':   'Nutrition',
   '/progress':    'Progress',

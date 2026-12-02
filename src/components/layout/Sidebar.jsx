@@ -8,7 +8,7 @@ import { usePerformance } from '../../hooks/useApi'
 import clsx from 'clsx'
 
 const NAV_ITEMS = [
-  { to: '/',            label: 'Dashboard',    icon: LayoutDashboard },
+  { to: '/dashboard',   label: 'Dashboard',    icon: LayoutDashboard },
   { to: '/training',    label: 'Training',     icon: Dumbbell        },
   { to: '/nutrition',   label: 'Nutrition',    icon: Utensils        },
   { to: '/progress',    label: 'Progress',          icon: TrendingUp },
@@ -52,7 +52,7 @@ export default function Sidebar() {
           <NavLink
             key={to}
             to={to}
-            end={to === '/'}
+            end={to === '/dashboard'}
             className={({ isActive }) =>
               clsx(
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150',
