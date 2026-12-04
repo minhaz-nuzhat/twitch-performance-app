@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
 import { InfoTooltip } from './InfoTooltip'
 import { DIMENSION_TOOLTIPS } from '../../data/scienceTooltips'
+import { dimensionReferenceIds } from '../../data/scientificReferences'
 
 // Inverted dimensions (e.g. Injury Risk) are flipped so "high number = bad" reads the same way.
 function scoreColor(score, inverted = false) {
@@ -36,7 +37,7 @@ export default function DimensionCard({ dimension, delay = 0 }) {
         <div className="flex items-center gap-1.5">
           <span className="text-base">{icon}</span>
           <span className="text-tp-white text-sm font-semibold leading-tight">{label}</span>
-          <InfoTooltip text={DIMENSION_TOOLTIPS[label]} size={11} />
+          <InfoTooltip title={`${label}: method and evidence`} text={DIMENSION_TOOLTIPS[label]} size={11} referenceIds={dimensionReferenceIds[label]} />
         </div>
         <div className={clsx('flex items-center gap-0.5 text-sm font-semibold', changeColor)}>
           <ChangeIcon size={14} />

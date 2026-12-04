@@ -1,20 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Database, Info } from 'lucide-react'
 import { useResearch } from './ResearchContext'
+import MethodInfo from './MethodInfo'
+import MeasurementResult from './MeasurementResult'
+import { DetailSheet, ProgressRing } from './Visuals'
+import { dataSciencePath } from './navigation'
 
 const control = { minHeight: 44, fontSize: '1rem' }
 const dateOnly = value => typeof value === 'string' ? value.slice(0, 10) : ''
 const validDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value
 const pastDate = (value, today) => validDate(dateOnly(value)) && dateOnly(value) <= today
-const number = value => Number.isFinite(value) ? value.toLocaleString(undefined, { maximumFractionDigits: 2 }) : 'Not recorded'
-
-function metricProgress(metric, today) {
-  if (!pastDate(metric.baselineDate, today) || !pastDate(metric.date, today) || metric.date < metric.baselineDate) return null
-  if (![metric.baseline, metric.current, metric.target].every(Number.isFinite)) return null
-  const distance = metric.target - metric.baseline
-  if (!distance || (metric.higherIsBetter ? distance < 0 : distance > 0)) return null
-  return Math.round(Math.max(0, Math.min(1, (metric.current - metric.baseline) / distance)) * 100)
-}
 
 function PhotoCheckIn({ member, dispatch, today }) {
   const [fictional, setFictional] = useState(false)
@@ -118,12 +114,16 @@ function PhotoCheckIn({ member, dispatch, today }) {
 export default function Progress() {
   const { member, dispatch, today: suppliedToday } = useResearch()
   const [actionError, setActionError] = useState(null)
+  const [params, setParams] = useSearchParams()
+  const [photoOpen, setPhotoOpen] = useState(false)
+  const [detail, setDetail] = useState(null)
+  const view = ['overview', 'trends', 'milestones'].includes(params.get('view')) ? params.get('view') : 'overview'
   const today = suppliedToday instanceof Date ? suppliedToday.toISOString().slice(0, 10) : dateOnly(suppliedToday)
   if (!member) return <div className="rp-page"><h1>Member progress</h1><p className="rp-empty">Choose a member to see their progress.</p></div>
   const preferences = member.preferences || {}
-  const advanced = preferences.insightMode === 'advanced'
   const hasBaseline = member.hasBaseline !== false
   const recordedEvidence = (member.evidence || []).filter(metric => metric.recorded !== false)
+  const selectedMetric = recordedEvidence.find(metric => metric.id === params.get('metric')) || recordedEvidence[0]
   const awaitingEvidence = (member.evidence || []).filter(metric => metric.recorded === false)
   const completed = Number.isFinite(member.completedSessions) ? Math.max(0, member.completedSessions) : 0
   const planned = Number.isFinite(member.plannedSessions) ? Math.max(0, member.plannedSessions) : 0
@@ -139,64 +139,35 @@ export default function Progress() {
   const setPreference = patch => runAction('SET_PREFERENCES', { patch })
 
   return (
-    <div className="rp-page rp-stack" style={{ fontSize: '1rem', lineHeight: 1.6 }}>
+    <div className="rp-page rp-stack rp-task-page rp-progress-page">
       {actionError?.memberId === member.id && <p className="rp-error" role="alert">{actionError.message}</p>}
-      <header className="rp-stack">
-        <p className="rp-eyebrow">YOUR PROGRESS · {member.name}</p>
-        <h1 className="text-3xl font-semibold">Small steps. Visible progress.</h1>
-        <p className="rp-muted">Your goal, training consistency and individual evidence—not a single score.</p>
-        <nav className="rp-row flex-wrap" aria-label="Progress navigation">
-          <Link className="rp-button" style={control} to="/experience/training">Go to workout</Link>
-          <Link className="rp-secondary" style={control} to="/experience/evidence">Explore the evidence</Link>
-          <Link className="rp-secondary" style={control} to="/experience/coach">Message your coach</Link>
-        </nav>
-      </header>
+      <header><h1>Progress</h1></header>
+      <nav className="rp-resource-row rp-progress-resources" aria-label="Progress resources"><Link className="rp-menu-row justify-between" to={dataSciencePath}><span className="rp-row"><Database size={18} aria-hidden="true" /><strong>Data & science</strong></span><ArrowRight size={18} aria-hidden="true" /></Link></nav>
+      <nav className="rp-choice-row" aria-label="Progress views">{[['overview', 'Overview'], ['trends', 'Trends'], ['milestones', 'Milestones']].map(([id, label]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => setParams({ view: id })}>{label}</button>)}</nav>
 
-      <section className="rp-card rp-stack" aria-labelledby="progress-goal">
-        <p className="rp-eyebrow">WHAT MATTERS TO YOU</p>
-        <h2 id="progress-goal" className="text-xl font-semibold">{member.goal || 'Your goal is taking shape'}</h2>
-        <p>{member.goalWhy || 'Discuss what matters most to you with your coach.'}</p>
-        {member.hasPlan !== false && member.program && <div>
-          <h3 className="font-semibold">{member.program.name || 'Your program'}</h3>
-          <p>{member.program.phase}{Number.isFinite(member.program.week) && Number.isFinite(member.program.totalWeeks) ? ` · Week ${member.program.week} of ${member.program.totalWeeks}` : ''}</p>
-          <p className="rp-muted">{member.program.why || 'Your coach will explain how this program supports your goal.'}</p>
-        </div>}
+      {view === 'overview' && <section className="rp-card rp-stack" aria-labelledby="progress-goal">
+        <div className="rp-compact-heading"><h2 id="progress-goal">{member.goal || 'Your goal is taking shape'}</h2><button className="rp-icon-button" type="button" aria-label="Why this goal and plan" onClick={() => setDetail('goal')}><Info size={18} aria-hidden="true" /></button></div>
         {member.hasPlan === false && <p className="rp-notice">Your training plan is awaiting your coach. Message them to discuss the next step.</p>}
-        <p>Next checkpoint: {validDate(member.nextCheckpoint) ? member.nextCheckpoint : 'To be agreed with your coach'} <span className="rp-muted">(planned, not an assessment result)</span></p>
-      </section>
+        <p className="rp-muted text-sm">Next checkpoint · {validDate(member.nextCheckpoint) ? member.nextCheckpoint : 'To be agreed'} · planned</p>
+      </section>}
 
-      <section className="rp-card rp-stack" aria-labelledby="consistency-title">
-        <h2 id="consistency-title" className="text-xl font-semibold">Training consistency</h2>
-        <p><strong>{completed}</strong> sessions attended/recorded / <strong>{planned}</strong> planned sessions in this four-week block</p>
-        {attendance !== null ? <><progress className="rp-progress w-full" max="100" value={attendance} aria-label="Sessions attended or recorded relative to planned sessions" /><p className="rp-muted">{attendance}% attendance against planned sessions (calculated from session counts; capped at 100%). A finished session counts once when at least one set is marked done. Partial attendance does not mean the full prescription was completed. This is not a health or fitness score.</p></> : <p className="rp-muted">Your coach has not set a session plan yet.</p>}
+      {view === 'overview' && <section className="rp-card rp-stack" aria-labelledby="consistency-title">
+        <div className="rp-compact-heading"><h2 id="consistency-title" className="text-xl font-semibold">Training consistency</h2><MethodInfo id="attendance" /></div>
+        <div className="rp-visual-stat"><ProgressRing value={completed} max={planned} size={100} label="Recorded sessions" /><p>{attendance == null ? 'Awaiting a session plan' : `${attendance}% attendance`}<br /><span className="rp-muted text-sm">Four-week block.<br />Partial sessions count as attendance.</span></p></div>
         {member.workout?.status === 'completed' && pastDate(member.workout.finishedAt, today) && <p>Latest session saved: {dateOnly(member.workout.finishedAt)}. Check the workout log for which sets were done.</p>}
-      </section>
+      </section>}
 
-      <section className="rp-stack" aria-labelledby="individual-evidence">
+      {view === 'trends' && <section className="rp-stack" aria-labelledby="individual-evidence">
         <div className="rp-row flex-wrap">
-          <h2 id="individual-evidence" className="text-xl font-semibold">Evidence, one measure at a time</h2>
-          <label className="rp-field" htmlFor="progress-insight-mode">Detail level</label>
-          <select id="progress-insight-mode" className="rp-input" style={control} value={advanced ? 'advanced' : 'guided'} onChange={event => setPreference({ insightMode: event.target.value })}>
-            <option value="guided">Guided — meaning and next step</option>
-            <option value="advanced">Advanced — protocol and data</option>
-          </select>
+          <h2 id="individual-evidence" className="sr-only">Your measurements</h2>
+          {selectedMetric && <label className="rp-field w-full">Measurement<select className="rp-input" value={selectedMetric.id} onChange={event => setParams({ view: 'trends', metric: event.target.value })}>{recordedEvidence.map(metric => <option key={metric.id} value={metric.id}>{metric.label}</option>)}</select></label>}
         </div>
         {!hasBaseline ? <div className="rp-card rp-notice"><h3 className="font-semibold">Baseline assessment awaiting your coach</h3><p>Your measurements are not ready yet. Your coach will record and review your baseline before results appear here.</p><Link className="rp-secondary" style={control} to="/experience/coach">Ask about your assessment</Link></div> :
           !recordedEvidence.length ? <p className="rp-card rp-empty">No evidence recorded yet. Your coach can help plan the first measurement.</p> :
-            <div className="rp-grid">{recordedEvidence.map(metric => {
-              const percent = metricProgress(metric, today)
+            <div>{recordedEvidence.filter(metric => metric.id === selectedMetric.id).map(metric => {
               return <article className="rp-card rp-stack" key={metric.id}>
-                <div><span className="rp-pill">{metric.source === 'Measured' ? 'Measured' : metric.source === 'Self-reported' ? 'Self-reported' : 'Source not recorded'}</span><h3 className="text-lg font-semibold">{metric.label}</h3></div>
-                <dl className="rp-stack">
-                  <div><dt className="rp-muted">Baseline</dt><dd>{pastDate(metric.baselineDate, today) ? `${number(metric.baseline)} ${metric.unit || ''} · ${dateOnly(metric.baselineDate)}` : 'Awaiting a dated baseline'}</dd></div>
-                  <div><dt className="rp-muted">Current</dt><dd>{pastDate(metric.date, today) ? `${number(metric.current)} ${metric.unit || ''} · ${dateOnly(metric.date)}` : 'Awaiting a dated measurement'}</dd></div>
-                  <div><dt className="rp-muted">Target · planned</dt><dd>{number(metric.target)} {metric.unit}</dd></div>
-                </dl>
-                {percent !== null ? <><progress className="rp-progress w-full" max="100" value={percent} aria-label={`${metric.label}: ${percent}% of baseline-to-target distance`} /><p className="rp-muted">{percent}% of baseline-to-target distance · calculated, bounded 0–100%. {metric.higherIsBetter ? 'Higher' : 'Lower'} values are the intended direction.</p>{metric.current === metric.baseline && <p className="rp-muted">The latest result matches the baseline. A first assessment establishes a starting point, not evidence of improvement.</p>}</> : <p className="rp-muted">{Number.isFinite(metric.baseline) && metric.target === metric.baseline ? 'The target equals the baseline, so there is no baseline-to-target distance to calculate. Compare recorded values and discuss the next target with your coach.' : 'Progress calculation awaits valid dated values and a directional target.'}</p>}
-                <p><strong>Meaning:</strong> {metric.interpretation || 'Ask your coach how to interpret this measure.'}</p>
-                <p><strong>Next step:</strong> {metric.coachAction || 'Review this measure with your coach.'}</p>
-                {advanced && <p><strong>Protocol:</strong> {metric.protocol || 'Not recorded. Compare results cautiously.'}</p>}
-                <Link className="rp-secondary" style={control} to={`/experience/evidence?metric=${encodeURIComponent(metric.id)}`}>View {metric.label} evidence</Link>
+                <MeasurementResult metric={metric} today={today} />
+                <Link className="rp-secondary" to={`/experience/evidence?metric=${encodeURIComponent(metric.id)}`}>History & measurement method</Link>
               </article>
             })}</div>}
         {hasBaseline && awaitingEvidence.length > 0 && <div className="rp-card rp-stack">
@@ -204,30 +175,24 @@ export default function Progress() {
           <ul>{awaitingEvidence.map(metric => <li key={metric.id}>{metric.label} · Awaiting assessment</li>)}</ul>
           <p className="rp-muted">Your coach has not recorded these measures yet. Sample values are not results and are not displayed.</p>
         </div>}
-        <p className="rp-muted">Different measures answer different questions. They are not averaged. A change does not prove that training caused it, and these measures do not diagnose injury or determine an “athletic age.”</p>
-      </section>
+      </section>}
 
-      <section className="rp-card rp-stack" aria-labelledby="coach-review-title">
-        <h2 id="coach-review-title" className="text-xl font-semibold">Coach review</h2>
-        {member.coachReview?.note && pastDate(member.coachReview.at, today) ? <><p>{member.coachReview.note}</p><p className="rp-muted">Coach note · {dateOnly(member.coachReview.at)}</p></> : <p className="rp-muted">No dated coach review yet.</p>}
-        <p role="status">{member.reviewRequested ? 'Review requested. Your coach has not necessarily reviewed or acknowledged it yet.' : 'Want help making sense of your progress? Request a coach review.'}</p>
-        <button className="rp-button" style={control} type="button" disabled={Boolean(member.reviewRequested)} onClick={() => runAction('REQUEST_REVIEW')}>{member.reviewRequested ? 'Review requested' : 'Request a review'}</button>
-      </section>
+      {view === 'overview' && <section className="rp-card rp-stack" aria-labelledby="coach-review-title">
+        <div className="rp-compact-heading"><h2 id="coach-review-title">Coach review</h2>{member.coachReview?.note && pastDate(member.coachReview.at, today) && <button className="rp-link text-sm" type="button" onClick={() => setDetail('coach')}>Read note</button>}</div>
+        <div className="rp-resource-row"><p className="rp-muted text-sm" role="status">{member.reviewRequested ? 'Requested · awaiting review' : 'Want help interpreting a result?'}</p><button className="rp-button" type="button" disabled={Boolean(member.reviewRequested)} onClick={() => runAction('REQUEST_REVIEW')}>{member.reviewRequested ? 'Requested' : 'Request review'}</button></div>
+      </section>}
 
-      <section className="rp-card rp-stack" aria-labelledby="milestones-title">
+      {view === 'milestones' && <section className="rp-card rp-stack" aria-labelledby="milestones-title">
         <h2 id="milestones-title" className="text-xl font-semibold">Milestones beyond measurements</h2>
         <p className="rp-muted">Text milestones are always available. Images are entirely optional.</p>
         {(member.milestones || []).length ? <ul className="rp-stack">{member.milestones.map(milestone => <li key={milestone.id}><strong>{milestone.complete ? 'Complete' : 'In progress'} · {milestone.title}</strong><p>{milestone.detail}</p></li>)}</ul> : <p className="rp-empty">Your coach can help you choose a meaningful text milestone.</p>}
         <label className="rp-row" style={control}><input type="checkbox" checked={Boolean(preferences.photoCheckIns)} onChange={event => setPreference({ photoCheckIns: event.target.checked })} />Enable optional fictional image check-ins</label>
-        {preferences.photoCheckIns && <PhotoCheckIn key={member.id} member={member} dispatch={dispatch} today={today} />}
-      </section>
+        {preferences.photoCheckIns && <button className="rp-secondary" type="button" onClick={() => setPhotoOpen(true)}>Image check-ins ({member.photos.length})</button>}
+        <DetailSheet open={photoOpen && Boolean(preferences.photoCheckIns)} onClose={() => setPhotoOpen(false)} title="Optional image check-ins"><PhotoCheckIn key={member.id} member={member} dispatch={dispatch} today={today} /></DetailSheet>
+        <Link className="rp-link" to="/experience/account">Privacy & research preferences</Link>
+      </section>}
 
-      <section className="rp-card rp-stack" aria-labelledby="research-choice-title">
-        <h2 id="research-choice-title" className="text-xl font-semibold">Your research choice</h2>
-        <p className="rp-muted">Optional research participation is separate from your training and image preference. This preference does not itself send your data anywhere.</p>
-        <label className="rp-row" style={control}><input type="checkbox" checked={Boolean(preferences.researchConsent)} onChange={event => setPreference({ researchConsent: event.target.checked })} />Allow optional research participation</label>
-        <p className="rp-muted">You can change this choice at any time. Ask your coach about the research purpose, data use and withdrawal before opting in.</p>
-      </section>
+      <DetailSheet open={detail !== null} onClose={() => setDetail(null)} title={detail === 'coach' ? 'Coach review note' : 'Your goal & plan'}>{detail === 'coach' ? <><p>{member.coachReview?.note}</p><p className="rp-muted">{dateOnly(member.coachReview?.at)} · This note may predate your latest check-in.</p></> : <><h3>{member.goal || 'Your goal is taking shape'}</h3><p>{member.goalWhy || 'Discuss what matters most to you with your coach.'}</p>{member.hasPlan !== false && member.program ? <><h3>{member.program.name || 'Your program'}</h3><p>{member.program.phase}{Number.isFinite(member.program.week) && Number.isFinite(member.program.totalWeeks) ? ` · Week ${member.program.week} of ${member.program.totalWeeks}` : ''}</p><p>{member.program.why || 'Your coach will explain how this program supports your goal.'}</p></> : <p>Your coach has not assigned a training plan yet.</p>}</>}</DetailSheet>
     </div>
   )
 }

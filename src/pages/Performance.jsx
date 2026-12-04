@@ -121,7 +121,7 @@ export default function Performance() {
           <div className={clsx('card p-5 border', fatigueConfig.border)}>
             <div className="flex items-center gap-1.5 mb-2">
               <span className="label">Fatigue Score</span>
-              <InfoTooltip text={DERIVED_TOOLTIPS.fatigueScore} />
+              <InfoTooltip title="Training load: evidence and limitations" text={DERIVED_TOOLTIPS.fatigueScore} referenceIds={['impellizzeri-acwr']} />
             </div>
             <div className="flex items-baseline gap-2">
               <span className={clsx('font-bold text-2xl', fatigueConfig.color)}>

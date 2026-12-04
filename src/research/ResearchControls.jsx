@@ -25,7 +25,7 @@ export default function ResearchControls() {
     } catch (failure) { setError(failure.message) }
   }
   return (
-    <div className="research-app min-h-screen">
+    <div className="research-app rp-controls">
       <div className="rp-page rp-stack">
         <header><p className="rp-eyebrow">Facilitator workspace · not participant UI</p><h1>Research controls</h1><p className="rp-subtitle">Start repeatable situations, switch roles, and observe the full coaching loop.</p><Link className="rp-link" to="/">Back to prototype homepage</Link></header>
         {(error || storageError) && <p role="alert" className="rp-error">{error || storageError}</p>}

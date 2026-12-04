@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useResearch } from './ResearchContext';
+import { Link } from 'react-router-dom';
+import { rirLabel, supportsRir } from './mobileTasks';
+import MeasurementResult from './MeasurementResult';
+import BodyMeasurementForm from './BodyMeasurementForm';
 
-const VIEWS = ['Today', 'Roster', 'Plans', 'Assessments', 'Messages'];
+const VIEWS = ['Review', 'Plans', 'Nutrition', 'Assessments', 'Messages', 'Profile'];
 const controlClass = 'rp-input min-h-11 w-full text-sm';
 const buttonClass = 'rp-button min-h-11 px-4 text-sm';
 const secondaryClass = 'rp-secondary min-h-11 px-4 text-sm';
@@ -42,6 +46,8 @@ function PlanEditor({ member, act }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState('');
+  const [exerciseIndex, setExerciseIndex] = useState(0);
+  const [planPart, setPlanPart] = useState('session');
 
   useEffect(() => {
     setEditing(false);
@@ -125,7 +131,7 @@ function PlanEditor({ member, act }) {
         <span className="rp-pill">{member.hasPlan ? 'Assigned plan' : 'Not assigned — starter template'}</span>
       </div>
       {!member.hasPlan && <p className="rp-notice">No plan is assigned. Review this existing starter template, adjust the prescription, then save to assign it.</p>}
-      {activeSession && <p className="rp-notice">A workout is active. Finish or reset that session with the member before changing the next prescription.</p>}
+      {activeSession && <p className="rp-notice text-sm">Workout active. Finish or reset it with the member before editing.</p>}
       {['completed', 'partial'].includes(member.workout?.status) && <p className="rp-notice">Edits apply to the next prescription. The finished session and its logged sets are retained.</p>}
       {!editing ? (
         <>
@@ -136,31 +142,33 @@ function PlanEditor({ member, act }) {
               {program.phase || 'Phase not specified'} · Week {display(program.week)} of {display(program.totalWeeks)} · {display(program.duration)} minutes
             </p>
           </div>
-          <p><strong>Why this plan:</strong> {program.why || 'Not provided'}</p>
-          <p><strong>Coach instructions:</strong> {program.coachNote || 'Not provided'}</p>
-          <div><h4 className="font-semibold">Warm-up</h4><Items items={program.warmup} /></div>
+          <details><summary>Purpose & instructions</summary><p>{program.why || 'Not provided'}</p><p>{program.coachNote || 'Not provided'}</p></details>
+          <label className="rp-field">Exercise<select className={controlClass} value={Math.min(exerciseIndex, (program.exercises?.length || 1) - 1)} onChange={event => setExerciseIndex(Number(event.target.value))}>{program.exercises?.map((item, index) => <option value={index} key={item.id}>{item.name}</option>)}</select></label>
           <div className="rp-grid grid gap-3 md:grid-cols-2">
-            {(program.exercises || []).map((exercise) => (
+            {(program.exercises || []).filter((_, index) => index === Math.min(exerciseIndex, program.exercises.length - 1)).map((exercise) => (
               <article className="rp-card rp-stack" key={exercise.id}>
                 <h4 className="font-semibold">{exercise.name}</h4>
                 <p>{exercise.sets} sets × {exercise.reps} reps · {display(exercise.load)} {exercise.unit}</p>
-                <p className="rp-muted">{member.hasBaseline ? `Previous: ${display(exercise.previous)} · ` : ''}Rest: {display(exercise.restSeconds)} seconds</p>
-                <p>{exercise.instructions || 'No additional instructions'}</p>
+                <details><summary>Technique & previous session</summary><p>{member.hasBaseline ? `Previous: ${display(exercise.previous)} · ` : ''}Rest: {display(exercise.restSeconds)} seconds</p><p>{exercise.instructions || 'No additional instructions'}</p></details>
               </article>
             ))}
           </div>
-          <div><h4 className="font-semibold">Cool-down</h4><Items items={program.cooldown} /></div>
+          <details><summary>Warm-up & cool-down</summary><Items items={program.warmup} /><Items items={program.cooldown} /></details>
           <button type="button" className={buttonClass} onClick={beginEdit} disabled={activeSession}>
             {member.hasPlan ? 'Edit prescription' : 'Review and assign starter plan'}
           </button>
         </>
       ) : (
         <form className="rp-stack" onSubmit={save} noValidate>
+          <nav className="rp-choice-row" aria-label="Prescription editor"><button type="button" aria-pressed={planPart === 'session'} onClick={() => setPlanPart('session')}>Session</button><button type="button" aria-pressed={planPart === 'exercises'} onClick={() => setPlanPart('exercises')}>Exercises</button></nav>
+          {planPart === 'session' && <>
           <label className="rp-field">Program name<input className={controlClass} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></label>
           <label className="rp-field">Session name<input className={controlClass} value={draft.sessionName} onChange={(event) => setDraft({ ...draft, sessionName: event.target.value })} /></label>
           <label className="rp-field">Duration (minutes)<input className={controlClass} type="number" min="5" max="180" value={draft.duration} onChange={(event) => setDraft({ ...draft, duration: event.target.value })} /></label>
           <label className="rp-field">Coach instructions<textarea className={controlClass} rows={3} value={draft.coachNote} onChange={(event) => setDraft({ ...draft, coachNote: event.target.value })} /></label>
-          {draft.exercises.map((exercise, index) => (
+          </>}
+          {planPart === 'exercises' && <><label className="rp-field">Edit exercise<select className={controlClass} value={Math.min(exerciseIndex, draft.exercises.length - 1)} onChange={event => setExerciseIndex(Number(event.target.value))}>{draft.exercises.map((item, index) => <option key={item.id} value={index}>{item.name}</option>)}</select></label>
+          {draft.exercises.map((exercise, index) => index === Math.min(exerciseIndex, draft.exercises.length - 1) && (
             <fieldset key={exercise.id} className="rp-card rp-stack">
               <legend className="font-semibold">{exercise.name}</legend>
               <p>{exercise.instructions}</p>
@@ -171,7 +179,8 @@ function PlanEditor({ member, act }) {
               </div>
             </fieldset>
           ))}
-          <p className="rp-muted">Enter external load in kg, or 0 for bodyweight. Changes apply to the next prescription, not previously logged sets.</p>
+          </>}
+          <p className="rp-muted text-xs">External load in kg; 0 = bodyweight. Changes apply to the next prescription, not saved sets.</p>
           {error && <p className="rp-error" role="alert">{error}</p>}
           <div className="rp-row flex flex-wrap gap-3">
             <button type="submit" className={buttonClass} disabled={activeSession}>{member.hasPlan ? 'Save prescription' : 'Assign starter plan'}</button>
@@ -270,6 +279,7 @@ function NutritionEditor({ member, act }) {
 }
 
 function Evidence({ member, act, canRecord = false }) {
+  const { today } = useResearch();
   const evidence = member.evidence || [];
   const hasRecordedResult = (item) => Boolean(member.hasBaseline) && item.recorded !== false;
   const history = !member.hasBaseline ? [] : (member.assessmentHistory || []).filter((entry) => {
@@ -277,9 +287,11 @@ function Evidence({ member, act, canRecord = false }) {
     return !metric || hasRecordedResult(metric);
   });
   const [evidenceId, setEvidenceId] = useState(evidence[0]?.id || '');
+  const [panel, setPanel] = useState('result');
   const [value, setValue] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
+  const [category, setCategory] = useState('performance');
   const selected = evidence.find((item) => item.id === evidenceId) || evidence[0];
 
   function record(event) {
@@ -302,32 +314,24 @@ function Evidence({ member, act, canRecord = false }) {
 
   return (
     <section className="rp-card rp-stack" aria-labelledby="evidence-heading">
-      <h3 id="evidence-heading" className="text-lg font-semibold">Goal evidence & assessments</h3>
+      <h3 id="evidence-heading" className="sr-only">Goal evidence & assessments</h3>
+      <nav className="rp-choice-row" aria-label="Assessment category">{[['performance', 'Performance'], ['body', 'Body measurements']].map(([id, label]) => <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(id)}>{label}</button>)}</nav>
+      {category === 'body' ? <BodyMeasurementForm member={member} act={act} /> : <>
+      {selected && <label className="rp-field">Assessment<select className={controlClass} value={selected.id} onChange={event => { setEvidenceId(event.target.value); setValue(''); setError(''); }}>{evidence.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>}
+      <nav className="rp-choice-row" aria-label="Coach assessment task">{[['result', 'Result'], ...(canRecord ? [['record', 'Record']] : []), ['history', 'History']].map(([id, label]) => <button key={id} type="button" aria-pressed={panel === id} onClick={() => setPanel(id)}>{label}</button>)}</nav>
       {!member.hasBaseline && <p className="rp-notice">No starting measurements have been recorded. The protocols below are available for the first assessment; template results are not member measurements.</p>}
       {!evidence.length && <p className="rp-empty">No assessment protocol is available for this member.</p>}
-      <div className="rp-grid grid gap-3 md:grid-cols-2">
-        {evidence.map((item) => (
-          <article key={item.id} className="rp-card rp-stack">
-            <div className="rp-row flex flex-wrap justify-between gap-2"><h4 className="font-semibold">{item.label}</h4><span className="rp-pill">{item.source}</span></div>
-            {hasRecordedResult(item) ? <dl className="space-y-2">
-              <div><dt className="rp-muted">Baseline · {display(item.baselineDate)}</dt><dd>{display(item.baseline)} {item.unit}</dd></div>
-              <div><dt className="rp-muted">Current · {display(item.date)}</dt><dd className="font-semibold">{display(item.current)} {item.unit}</dd></div>
-              <div><dt className="rp-muted">Target</dt><dd>{display(item.target)} {item.unit} · {item.higherIsBetter ? 'Higher is the goal' : 'Lower is the goal'}</dd></div>
-            </dl> : <p className="rp-muted"><strong>Awaiting measurement.</strong> Starting point and current result not recorded. Record the first assessment before making comparisons.</p>}
-            <p><strong>Protocol:</strong> {item.protocol || 'Not specified'}</p>
-            {hasRecordedResult(item) && <p><strong>Recorded interpretation / note:</strong> {item.interpretation || 'None recorded'}</p>}
-            {hasRecordedResult(item) && <p><strong>Coach action:</strong> {item.coachAction || 'None recorded'}</p>}
+      {panel === 'result' && <div>
+        {evidence.filter(item => item.id === selected?.id).map((item) => (
+          <article key={item.id} className="rp-stack" aria-label={item.label}>
+            {hasRecordedResult(item) ? <MeasurementResult metric={item} today={today} /> : <p className="rp-muted">Awaiting a recorded baseline. Template values are not member results.</p>}
+            <details><summary>Measurement protocol</summary><p>{item.protocol || 'Not specified'}</p></details>
           </article>
         ))}
-      </div>
-      {canRecord && selected && (
+      </div>}
+      {panel === 'record' && canRecord && selected && (
         <form className="rp-stack" onSubmit={record} noValidate>
           <h4 className="font-semibold">Record a measurement</h4>
-          <label className="rp-field">Existing assessment
-            <select className={controlClass} value={selected.id} onChange={(event) => { setEvidenceId(event.target.value); setValue(''); setError(''); }}>
-              {evidence.map((item) => <option key={item.id} value={item.id}>{item.label} ({item.unit})</option>)}
-            </select>
-          </label>
           <p className="rp-notice"><strong>Use this protocol:</strong> {selected.protocol || 'No protocol supplied; confirm the protocol before recording.'}</p>
           <label className="rp-field">Measured value ({selected.unit || 'unit not supplied'})<input className={controlClass} type="number" min="0" max="10000" step="any" value={value} onChange={(event) => setValue(event.target.value)} /></label>
           <label className="rp-field">Measurement note<textarea className={controlClass} rows={3} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Observed result, conditions, and any protocol variation" /></label>
@@ -336,11 +340,11 @@ function Evidence({ member, act, canRecord = false }) {
           <button className={buttonClass} type="submit">Record measurement</button>
         </form>
       )}
-      <div className="rp-stack">
+      {panel === 'history' && <div className="rp-stack">
         <h4 className="font-semibold">Assessment history</h4>
-        {history.length ? (
+        {history.some(entry => entry.evidenceId === selected?.id) ? (
           <ul className="space-y-3">
-            {[...history].reverse().map((entry) => (
+            {[...history].reverse().filter(entry => entry.evidenceId === selected?.id).map((entry) => (
               <li key={entry.id} className="rp-card">
                 <p className="font-semibold">{entry.label || evidence.find((item) => item.id === entry.evidenceId)?.label || 'Assessment'}: {display(entry.value)} {entry.unit}</p>
                 <p className="rp-muted">{display(entry.date)}</p>
@@ -349,7 +353,8 @@ function Evidence({ member, act, canRecord = false }) {
             ))}
           </ul>
         ) : <p className="rp-muted">No historical measurements recorded yet.</p>}
-      </div>
+      </div>}
+      </>}
     </section>
   );
 }
@@ -361,6 +366,8 @@ function WorkoutReview({ member, act }) {
   const feedback = workout.feedback || {};
   const logs = Object.entries(workout.logs || {});
   const readiness = workout.readiness;
+  const [panel, setPanel] = useState('feedback');
+  const [loggedExercise, setLoggedExercise] = useState(logs[0]?.[0] || '');
 
   function review(event) {
     event.preventDefault();
@@ -377,23 +384,25 @@ function WorkoutReview({ member, act }) {
   return (
     <section className="rp-card rp-stack" aria-labelledby="workout-heading">
       <div className="rp-row flex flex-wrap items-center justify-between gap-3">
-        <h3 id="workout-heading" className="text-lg font-semibold">Readiness, actual workout & review</h3>
+        <h3 id="workout-heading" className="text-lg font-semibold">Session review</h3>
         <FeedbackStatus status={feedback.status} />
       </div>
-      <p><strong>Workout:</strong> {readableKey(workout.status || 'not-started')}{workout.finishedAt ? ` · Finished ${workout.finishedAt}` : ''}</p>
-      <div>
+      <p className="rp-muted text-sm">{readableKey(workout.status || 'not-started')}{workout.finishedAt ? ` · ${workout.finishedAt.slice(0, 10)}` : ''}</p>
+      <nav className="rp-choice-row" aria-label="Workout review detail">{[['feedback', 'Feedback'], ['logs', 'Sets'], ['readiness', 'Readiness']].map(([id, label]) => <button key={id} type="button" aria-pressed={panel === id} onClick={() => setPanel(id)}>{label}</button>)}</nav>
+      {panel === 'readiness' && <div>
         <h4 className="font-semibold">Member-reported readiness</h4>
         {readiness && Object.keys(readiness).length ? (
           <dl className="grid gap-3 sm:grid-cols-2">
             {Object.entries(readiness).map(([key, value]) => <div key={key}><dt className="rp-muted capitalize">{readableKey(key)}</dt><dd>{display(value)}</dd></div>)}
           </dl>
         ) : <p className="rp-muted">Readiness has not been shared.</p>}
-      </div>
-      <div className="rp-stack">
+      </div>}
+      {panel === 'logs' && <div className="rp-stack">
         <h4 className="font-semibold">Actual logged sets</h4>
         <p className="rp-muted">These are member-entered results, separate from the current prescription.</p>
         {!logs.some(([, sets]) => sets?.length) && <p className="rp-empty">No sets logged yet.</p>}
-        {logs.filter(([, sets]) => sets?.length).map(([exerciseId, sets]) => {
+        {logs.length > 0 && <label className="rp-field">Logged exercise<select className={controlClass} value={loggedExercise} onChange={event => setLoggedExercise(event.target.value)}>{logs.map(([id]) => <option key={id} value={id}>{(workout.snapshot || member.program)?.exercises.find(item => item.id === id)?.name || id}</option>)}</select></label>}
+        {logs.filter(([id, sets]) => id === loggedExercise && sets?.length).map(([exerciseId, sets]) => {
           const exercise = (workout.snapshot || member.program)?.exercises?.find((item) => String(item.id) === exerciseId);
           return (
             <article key={exerciseId} className="rp-card rp-stack">
@@ -401,7 +410,7 @@ function WorkoutReview({ member, act }) {
               <ol className="space-y-2">
                 {sets.map((set, index) => (
                   <li key={index} className="flex flex-wrap justify-between gap-2">
-                    <span>Set {index + 1}: {display(set.reps)} reps · {display(set.load)} {exercise?.unit || ''}</span>
+                    <span>Set {index + 1}: {display(set.reps)} reps · {display(set.load)} {exercise?.unit || ''}{supportsRir(exercise) ? ` · RIR: ${rirLabel(set.rir)}` : ''}</span>
                     <span className="rp-pill">{set.skipped ? 'Skipped' : set.done ? 'Completed' : 'Not completed'}</span>
                   </li>
                 ))}
@@ -409,8 +418,8 @@ function WorkoutReview({ member, act }) {
             </article>
           );
         })}
-      </div>
-      <div className="rp-notice space-y-2">
+      </div>}
+      {panel === 'feedback' && <><div className="rp-notice space-y-2">
         <h4 className="font-semibold">Feedback & concerns</h4>
         <p><strong>Effort:</strong> {display(feedback.effort)}</p>
         <p><strong>Member note:</strong> {feedback.note || 'No note shared'}</p>
@@ -418,13 +427,13 @@ function WorkoutReview({ member, act }) {
         {feedback.discomfort && <p>Follow up with the member about their report and document your response. This workspace does not provide medical clearance or injury predictions.</p>}
         {member.reviewRequested && <p className="font-semibold">The member has requested a coach review.</p>}
       </div>
-      {member.coachReview?.note && <div className="rp-card"><h4 className="font-semibold">Latest coach review</h4><p>{member.coachReview.note}</p><p className="rp-muted">{display(member.coachReview.at)}</p></div>}
+      {member.coachReview?.note && <details><summary>Latest coach review</summary><p>{member.coachReview.note}</p><p className="rp-muted">{display(member.coachReview.at)}</p></details>}
       <form className="rp-stack" onSubmit={review} noValidate>
-        <label className="rp-field">Coach review note<textarea className={controlClass} rows={4} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Summarize what you reviewed and the follow-up for this member" /></label>
-        <p className="rp-muted">Saving marks shared feedback reviewed, resolves the review request, and sends this note to the member. It does not assign a missing plan.</p>
+        <label className="rp-field">Coach review note<textarea className={controlClass} rows={2} value={note} onChange={(event) => setNote(event.target.value)} placeholder="What you reviewed and the next step" /></label>
+        <p className="rp-muted text-xs">Save to mark reviewed and send this note. A missing plan is not assigned.</p>
         {error && <p role="alert" className="rp-error">{error}</p>}
         <button type="submit" className={buttonClass}>Save review & send note</button>
-      </form>
+      </form></>}
     </section>
   );
 }
@@ -446,10 +455,10 @@ function Messages({ member, act }) {
   }
 
   return (
-    <section className="rp-card rp-stack" aria-labelledby="messages-heading">
+    <section className="rp-card rp-stack rp-coach-messages" aria-labelledby="messages-heading">
       <h3 id="messages-heading" className="text-lg font-semibold">Messages with {member.name}</h3>
       {member.messages?.length ? (
-        <ol className="space-y-3" aria-label="Conversation">
+        <ol className="rp-chat-log" aria-label="Conversation">
           {member.messages.map((message) => (
             <li className="rp-card" key={message.id}>
               <p className="font-semibold">{message.sender === 'coach' ? 'Coach' : member.name}</p>
@@ -460,7 +469,7 @@ function Messages({ member, act }) {
         </ol>
       ) : <p className="rp-empty">No messages yet. Start a conversation about the member’s next steps.</p>}
       <form className="rp-stack" onSubmit={send} noValidate>
-        <label className="rp-field">Message to {member.name}<textarea className={controlClass} rows={4} value={text} onChange={(event) => setText(event.target.value)} /></label>
+        <label className="rp-field">Message to {member.name}<textarea className={controlClass} rows={2} value={text} onChange={(event) => setText(event.target.value)} /></label>
         {error && <p role="alert" className="rp-error">{error}</p>}
         <button type="submit" className={buttonClass}>Send message</button>
       </form>
@@ -470,8 +479,7 @@ function Messages({ member, act }) {
 
 export default function CoachWorkspace() {
   const { members = [], dispatch, today } = useResearch();
-  const [view, setView] = useState('Today');
-  const [search, setSearch] = useState('');
+  const [view, setView] = useState('Review');
   const [filter, setFilter] = useState('all');
   const [selectedId, setSelectedId] = useState(null);
   const [status, setStatus] = useState('');
@@ -480,15 +488,20 @@ export default function CoachWorkspace() {
   const rosterRef = useRef(null);
   const detailRef = useRef(null);
   const selected = members.find((member) => member.id === selectedId) || members[0];
-  const showDailySummary = view === 'Today' || view === 'Roster';
+  const showDailySummary = mobileRosterOpen;
   const needsAttention = members.filter((member) => attentionReasons(member).length > 0);
   const pendingCount = members.filter((member) => member.workout?.feedback?.status === 'pending').length;
   const requestCount = members.filter((member) => member.reviewRequested).length;
   const noPlanCount = members.filter((member) => !member.hasPlan).length;
   const visibleMembers = members.filter((member) => {
-    const matchesSearch = [member.name, member.title, member.sport, member.goal].filter(Boolean).join(' ').toLowerCase().includes(search.trim().toLowerCase());
-    return matchesSearch && (filter === 'all' || attentionReasons(member).length > 0);
+    return filter === 'all' || attentionReasons(member).length > 0;
   }).sort((a, b) => Number(attentionReasons(b).length > 0) - Number(attentionReasons(a).length > 0) || a.name.localeCompare(b.name));
+  useEffect(() => {
+    if (!window.matchMedia('(max-width: 1023px)').matches) return;
+    const main = document.getElementById('research-content');
+    if (main) main.scrollTop = 0;
+    (mobileRosterOpen ? rosterRef : detailRef).current?.focus({ preventScroll: true });
+  }, [mobileRosterOpen, selectedId, view]);
 
   function act(action, message) {
     setStatus('');
@@ -513,17 +526,15 @@ export default function CoachWorkspace() {
 
   function focusOnMobile(ref) {
     if (!window.matchMedia('(max-width: 1023px)').matches) return;
-    window.requestAnimationFrame(() => {
-      ref.current?.focus({ preventScroll: true });
-      ref.current?.scrollIntoView({ block: 'start' });
-    });
+    ref.current?.focus({ preventScroll: true });
   }
 
   function changeView(nextView) {
     setView(nextView);
-    const showRoster = nextView === 'Today' || nextView === 'Roster';
-    setMobileRosterOpen(showRoster);
-    if (!showRoster) focusOnMobile(detailRef);
+    setStatus('');
+    setError('');
+    setMobileRosterOpen(false);
+    focusOnMobile(detailRef);
   }
 
   function reopenRoster() {
@@ -532,81 +543,54 @@ export default function CoachWorkspace() {
   }
 
   return (
-    <div className="rp-page rp-stack text-sm leading-relaxed md:text-base">
+    <div className={`rp-page rp-stack rp-task-page rp-coach ${mobileRosterOpen ? 'rp-coach-roster-view' : 'rp-coach-task-view'} text-sm leading-relaxed md:text-base`}>
       <header className="rp-stack">
-        <p className="rp-eyebrow">Coach workspace</p>
-        <h1 className="text-2xl font-semibold md:text-3xl">Turn member updates into next steps</h1>
-        <p className="rp-muted">Today · {display(today)}. Review actual sessions, respond to concerns, and keep prescriptions connected to member goals.</p>
+        <h1>{mobileRosterOpen ? 'Coach workspace' : selected?.name || 'Coach workspace'}</h1>
+        <p className="rp-muted text-xs rp-coach-roster-meta">{display(today)} · {members.length} members · {needsAttention.length} need attention</p>
       </header>
-      {showDailySummary && <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Daily action counts">
+      {showDailySummary && <details><summary>Daily action counts</summary><section className="rp-coach-counts" aria-label="Daily action counts">
         {[
           ['Members needing attention', needsAttention.length],
           ['Pending feedback', pendingCount],
           ['Review requests', requestCount],
           ['Without an assigned plan', noPlanCount],
-        ].map(([label, count]) => <div className="rp-card" key={label}><p className="text-2xl font-semibold">{count}</p><p>{label}</p></div>)}
-      </section>}
-      {showDailySummary && <p className="rp-muted">Attention counts are unique members; one member may appear in multiple action categories.</p>}
-      <nav className="rp-tabs flex flex-wrap gap-2" aria-label="Coach views">
-        {VIEWS.map((item) => <button key={item} type="button" aria-pressed={view === item} className={view === item ? buttonClass : secondaryClass} onClick={() => changeView(item)}>{item}</button>)}
-      </nav>
+        ].map(([label, count]) => <span className="rp-pill" key={label}>{count} {label}</span>)}
+      </section></details>}
+      <div className="rp-coach-task-controls"><label className="rp-field">Member task<select className={controlClass} value={view} onChange={event => changeView(event.target.value)}>{VIEWS.map(item => <option key={item}>{item}</option>)}</select></label><button type="button" className={`${secondaryClass} rp-back-roster`} aria-controls="coach-member-roster" onClick={reopenRoster}>Back to members</button></div>
+      {!mobileRosterOpen && view === 'Assessments' && <nav className="rp-choice-row" aria-label="Assessment resources"><Link to="/coach/assessment">Full report & print</Link><Link to="/coach/studies">Studies & methods</Link></nav>}
       {status && <p role="status" className="rp-notice">{status}</p>}
       {error && <p role="alert" className="rp-error">{error}</p>}
-      <button
-        type="button"
-        className={`${secondaryClass} lg:hidden`}
-        aria-expanded={mobileRosterOpen}
-        aria-controls="coach-member-roster"
-        onClick={() => {
-          if (mobileRosterOpen) {
-            setMobileRosterOpen(false);
-            focusOnMobile(detailRef);
-          } else {
-            reopenRoster();
-          }
-        }}
-      >
-        {mobileRosterOpen ? 'Hide member roster' : 'Show member roster'}{selected ? ` · ${selected.name}` : ''}
-      </button>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(240px,320px)_minmax(0,1fr)]">
         <aside id="coach-member-roster" ref={rosterRef} tabIndex={-1} className={`${mobileRosterOpen ? 'block' : 'hidden'} min-w-0 scroll-mt-4 lg:block`} aria-labelledby="roster-heading">
           <div className="rp-card rp-stack">
-          <h2 id="roster-heading" className="text-lg font-semibold">{view === 'Today' ? 'Daily actionable roster' : 'Member roster'}</h2>
-          <label className="rp-field">Search members<input className={controlClass} type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, sport, or goal" /></label>
+          <h2 id="roster-heading" className="text-lg font-semibold">Choose a member</h2>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Roster filter">
             <button type="button" className={filter === 'all' ? buttonClass : secondaryClass} aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All ({members.length})</button>
             <button type="button" className={filter === 'review' ? buttonClass : secondaryClass} aria-pressed={filter === 'review'} onClick={() => setFilter('review')}>Needs review ({needsAttention.length})</button>
           </div>
           <p className="rp-muted">{visibleMembers.length} shown · Attention items first</p>
-          {!visibleMembers.length && <p className="rp-empty">No members match these filters. Try another search or choose All.</p>}
+          {!visibleMembers.length && <p className="rp-empty">No members match this filter. Choose All to see the roster.</p>}
           <ul className="space-y-3">
             {visibleMembers.map((member) => (
               <li key={member.id}>
-                <button type="button" className={`rp-card min-h-11 w-full space-y-2 text-left ${selected?.id === member.id ? 'ring-2 ring-violet-500' : ''}`} aria-pressed={selected?.id === member.id} onClick={() => selectMember(member)}>
+                <button type="button" className={`rp-member-row ${selected?.id === member.id ? 'selected' : ''}`} aria-pressed={selected?.id === member.id} onClick={() => selectMember(member)}>
                   <span className="block font-semibold">{member.name}</span>
                   <span className="rp-muted block">{member.sport} · {member.restDay ? 'Rest day' : 'Training day'}</span>
-                  <span className="block">{member.completedSessions} / {member.plannedSessions} sessions attended/recorded · Four-week block (includes partial sessions)</span>
-                  <span className="block">Checkpoint: {display(member.nextCheckpoint)}{member.nextCheckpoint && today && member.nextCheckpoint < today ? ' · Past date' : member.nextCheckpoint === today ? ' · Today' : ''}</span>
-                  <span className="flex flex-wrap gap-2">
-                    {attentionReasons(member).map((reason) => <span className="rp-pill" key={reason}>{reason}</span>)}
-                    {!attentionReasons(member).length && <span className="rp-muted">No pending review actions</span>}
-                  </span>
+                  <small className="rp-muted">{attentionReasons(member).join(' · ') || 'No pending review'}</small>
                 </button>
               </li>
             ))}
           </ul>
           </div>
         </aside>
-        <div ref={detailRef} tabIndex={-1} role="region" aria-label="Selected member detail" className="rp-stack min-w-0 scroll-mt-4">
+        <div ref={detailRef} tabIndex={-1} role="region" aria-label="Selected member detail" className={`${mobileRosterOpen ? 'hidden lg:flex' : 'rp-stack'} min-w-0 scroll-mt-4`}>
           {!selected ? <section className="rp-card rp-empty"><h2 className="text-lg font-semibold">No members yet</h2><p>Your connected member roster will appear here.</p></section> : (
             <>
-              <section className="rp-card rp-stack" aria-labelledby="selected-member-heading">
-                <p className="rp-eyebrow">{view} · Selected member</p>
+              <section className={`rp-card rp-stack ${view === 'Profile' ? '' : 'rp-member-summary'}`} aria-labelledby="selected-member-heading">
                 <h2 id="selected-member-heading" className="text-xl font-semibold">{selected.name}</h2>
-                {!mobileRosterOpen && <button type="button" className={`${secondaryClass} lg:hidden`} aria-expanded={false} aria-controls="coach-member-roster" onClick={reopenRoster}>Change selected member</button>}
                 <p className="rp-muted">{selected.title} · {selected.age} years · {selected.sport}</p>
                 {!visibleMembers.some((member) => member.id === selected.id) && <p className="rp-notice">This selected member is outside the current roster filter. Select a roster card to change members.</p>}
-                <p><strong>Goal:</strong> {selected.goal || 'Not shared'}</p>
+                {view === 'Profile' && <><p><strong>Goal:</strong> {selected.goal || 'Not shared'}</p>
                 <p><strong>Why it matters:</strong> {selected.goalWhy || 'Not shared'}</p>
                 <section className="rp-stack" aria-labelledby="setup-heading">
                   <h3 id="setup-heading" className="font-semibold">Member setup · fictional research data</h3>
@@ -618,15 +602,13 @@ export default function CoachWorkspace() {
                     </dl>
                   ) : <p className="rp-muted">Setup has not been submitted yet. No submitted health notes or schedule are available.</p>}
                 </section>
-                <p><strong>Next checkpoint:</strong> {display(selected.nextCheckpoint)}</p>
-                <div className="flex flex-wrap gap-2"><span className="rp-pill">{selected.restDay ? 'Rest day' : 'Training day'}</span><FeedbackStatus status={selected.workout?.feedback?.status} />{selected.reviewRequested && <span className="rp-pill">Member requested review</span>}</div>
+                <p><strong>Next checkpoint:</strong> {display(selected.nextCheckpoint)}</p></>}
               </section>
-              {(view === 'Today' || view === 'Roster') && <WorkoutReview key={`review-${selected.id}`} member={selected} act={act} />}
-              {(view === 'Today' || view === 'Roster' || view === 'Plans') && <PlanEditor key={`plan-${selected.id}`} member={selected} act={act} />}
-              {(view === 'Today' || view === 'Roster' || view === 'Plans') && <NutritionEditor key={`nutrition-${selected.id}`} member={selected} act={act} />}
-              {(view === 'Roster' || view === 'Assessments') && <Evidence key={`evidence-${selected.id}`} member={selected} act={act} canRecord={view === 'Assessments'} />}
+              {view === 'Review' && <WorkoutReview key={`review-${selected.id}`} member={selected} act={act} />}
+              {view === 'Plans' && <PlanEditor key={`plan-${selected.id}`} member={selected} act={act} />}
+              {view === 'Nutrition' && <NutritionEditor key={`nutrition-${selected.id}`} member={selected} act={act} />}
+              {view === 'Assessments' && <Evidence key={`evidence-${selected.id}`} member={selected} act={act} canRecord />}
               {view === 'Messages' && <Messages key={`messages-${selected.id}`} member={selected} act={act} />}
-              {view === 'Today' && <div className="rp-row flex flex-wrap gap-3"><button type="button" className={secondaryClass} onClick={() => changeView('Assessments')}>View goal evidence & record measurement</button><button type="button" className={secondaryClass} onClick={() => changeView('Messages')}>Message {selected.name}</button></div>}
             </>
           )}
         </div>

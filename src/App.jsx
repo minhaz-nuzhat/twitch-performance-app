@@ -38,10 +38,15 @@ import ResearchOnboarding from './research/Onboarding'
 import Workout from './research/Workout'
 import CoachWorkspace from './research/CoachWorkspace'
 import ResearchProgress from './research/Progress'
+import DataScience from './research/DataScience'
+import OriginalData from './research/OriginalData'
 import Evidence from './research/Evidence'
 import ResearchControls from './research/ResearchControls'
 import FullAssessment from './research/FullAssessment'
-import { Account, CoachMessages, More, Nutrition as ResearchNutrition } from './research/MemberPages'
+import Care from './research/Care'
+import ExerciseLibrary from './research/ExerciseLibrary.jsx'
+import Studies from './research/Studies'
+import { Account, CoachMessages, Nutrition as ResearchNutrition } from './research/MemberPages'
 
 // ── Auth guards ───────────────────────────────────────────────
 function RequireAuth() {
@@ -90,15 +95,21 @@ function AppRoutes() {
         <Route path="/experience" element={<ResearchDashboard />} />
         <Route path="/experience/setup" element={<ResearchOnboarding />} />
         <Route path="/experience/training" element={<Workout />} />
+        <Route path="/experience/training/library" element={<ExerciseLibrary />} />
         <Route path="/experience/progress" element={<ResearchProgress />} />
+        <Route path="/experience/progress/science" element={<DataScience />} />
+        <Route path="/experience/progress/science/original" element={<OriginalData />} />
+        <Route path="/experience/progress/studies" element={<Studies />} />
         <Route path="/experience/evidence" element={<Evidence />} />
         <Route path="/experience/assessment" element={<FullAssessment />} />
         <Route path="/experience/coach" element={<CoachMessages />} />
+        <Route path="/experience/care" element={<Care />} />
         <Route path="/experience/nutrition" element={<ResearchNutrition />} />
-        <Route path="/experience/more" element={<More />} />
+        <Route path="/experience/more" element={<Navigate to="/experience/account" replace />} />
         <Route path="/experience/account" element={<Account />} />
         <Route path="/coach" element={<CoachWorkspace />} />
         <Route path="/coach/assessment" element={<FullAssessment />} />
+        <Route path="/coach/studies" element={<Studies />} />
       </Route>
 
       {/* Protected */}

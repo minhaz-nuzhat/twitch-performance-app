@@ -9,6 +9,7 @@ import { mockAssessmentReport as data, mockPhysioRomAssessment as romData } from
 import { useAuth } from '../context/AuthContext'
 import { InfoTooltip } from '../components/ui/InfoTooltip'
 import { KPI_TOOLTIPS } from '../data/scienceTooltips'
+import { kpiReferenceIds } from '../data/scientificReferences'
 import { assessmentPrintTables } from '../research/assessmentReport'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -864,7 +865,7 @@ export default function Assessment() {
             <div key={kpi.label} className="card p-3">
               <div className="flex items-center gap-1 mb-1">
                 <p className="text-tp-muted text-[9px] leading-tight">{kpi.label}</p>
-                <InfoTooltip text={KPI_TOOLTIPS[kpi.label]} size={10} position="below" />
+                <InfoTooltip title={`${kpi.label}: method and evidence`} text={KPI_TOOLTIPS[kpi.label]} size={10} referenceIds={kpiReferenceIds[kpi.label]} />
               </div>
               <p className="font-mono font-bold text-tp-white text-xl leading-none mb-0.5">{kpi.value}{kpi.unit && <span className="text-tp-muted text-[10px] ml-1 font-normal">{kpi.unit}</span>}</p>
               <p className="text-tp-muted text-[9px] mb-1">Reference: {kpi.target}</p>

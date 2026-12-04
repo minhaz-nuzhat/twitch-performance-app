@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, ChevronRight, Clock, Coffee, Dumbbell, MessageCircle, ShieldCheck, Target } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Clock, Coffee, Dumbbell, MessageCircle, Ruler, ShieldCheck, Target, Utensils } from 'lucide-react'
 import { useResearch } from './ResearchContext'
 import { DetailSheet, ProgressRing } from './Visuals'
+import MethodInfo from './MethodInfo'
+import { bodyMetrics, bodySummary, formatBodyChange, formatBodyValue } from './bodyMeasurements'
+import { localDate } from './model'
 import './dashboard.css'
 
 export default function ResearchDashboard() {
@@ -29,7 +32,6 @@ export default function ResearchDashboard() {
     <div className="vt-today">
       <header className="vt-greeting">
         <div><p className="vt-kicker">{date(`${today}T12:00:00`, { weekday: 'short', day: 'numeric', month: 'short' })}</p><h1>Hi, {member.name.split(' ')[0]}.</h1></div>
-        <span className="vt-avatar" aria-hidden="true">{member.initials}</span>
       </header>
 
       <section className="vt-session" aria-labelledby="vt-next-step">
@@ -50,33 +52,43 @@ export default function ResearchDashboard() {
         <Link className="vt-primary" to={trainingDay ? '/experience/training' : '/experience/coach'}>{action}<ArrowRight size={19} aria-hidden="true" /></Link>
       </section>
 
+      <nav className="rp-quick-actions" aria-label="Quick access">
+        <Link to="/experience/training"><Dumbbell size={21} /><span>Workout</span></Link>
+        <Link to="/experience/nutrition"><Utensils size={21} /><span>Nutrition</span></Link>
+        <Link to="/experience/assessment" state={{ returnTo: '/experience' }}><Ruler size={21} /><span>Assessment</span></Link>
+        <Link to="/experience/coach"><MessageCircle size={21} /><span>Coach</span></Link>
+      </nav>
       <section className="vt-direction" aria-labelledby="vt-goal">
         <div className="vt-goal">
           <p className="vt-kicker"><Target size={13} aria-hidden="true" /> Your direction</p>
           <h2 id="vt-goal">{member.goal}</h2>
           <button type="button" className="vt-text-button" onClick={() => setDetail('goal')}>Why this goal <ChevronRight size={16} aria-hidden="true" /></button>
         </div>
+        <div>
         <Link className="vt-attendance" to="/experience/progress" aria-label={`${member.completedSessions} of ${member.plannedSessions} planned sessions attended. View progress.`}>
           <ProgressRing value={member.completedSessions} max={member.plannedSessions} size={86} label="Attendance" />
-          <span>4-week block <ChevronRight size={13} aria-hidden="true" /></span>
         </Link>
+        <div className="vt-attendance-meta"><span>4-week block</span><MethodInfo id="attendance" /></div>
+        </div>
       </section>
+      <Link className="vt-numbers" to="/experience/evidence" state={{ returnTo: '/experience' }} aria-label="Your numbers: weight, BMI and all measurements">
+        <span className="vt-numbers-heading"><strong>Your numbers</strong><ChevronRight size={17} aria-hidden="true" /></span>
+        <span className="vt-numbers-grid">{bodyMetrics.filter(metric => ['weightKg', 'bmi'].includes(metric.id)).map(metric => {
+          const { latest, previous, change } = bodySummary(member.bodyMeasurements, metric.id, localDate())
+          return <span key={metric.id}><span>{metric.label} <strong>{latest ? formatBodyValue(latest.value) : '--'}</strong>{latest && <span className="rp-muted"> {metric.unit}</span>}</span><small>{latest ? <><time dateTime={latest.date}>{date(`${latest.date}T12:00:00`)}</time>{previous ? ` · ${formatBodyChange(change)} since ${date(`${previous.date}T12:00:00`)}` : ' · First record'}</> : 'Not recorded'}</small></span>
+        })}</span>
+      </Link>
 
       <section className="vt-care" aria-labelledby="vt-care-heading">
         <div className="vt-care-heading"><h2 id="vt-care-heading">Your care team</h2>{pendingReview && <span className="vt-pending"><Clock size={13} aria-hidden="true" /> Check-in pending</span>}</div>
         <div className="vt-care-people">
           <Link to="/experience/coach"><span className="vt-person-icon"><MessageCircle size={19} aria-hidden="true" /></span><span><strong>Coach Ravi</strong><small>{pendingReview ? 'Check-in awaiting review' : 'Message your coach'}</small></span><ChevronRight size={16} aria-hidden="true" /></Link>
-          <Link to="/experience/assessment"><span className="vt-person-icon vt-physio"><ShieldCheck size={19} aria-hidden="true" /></span><span><strong>Physio</strong><small>Movement & ROM</small></span><ChevronRight size={16} aria-hidden="true" /></Link>
+          <Link to="/experience/assessment?section=physio" state={{ returnTo: '/experience' }}><span className="vt-person-icon vt-physio"><ShieldCheck size={19} aria-hidden="true" /></span><span><strong>Physio</strong><small>Movement & ROM</small></span><ChevronRight size={16} aria-hidden="true" /></Link>
         </div>
         <button type="button" className="vt-note" onClick={() => setDetail('coach')} aria-label="Read Ravi’s full coach note">
           <span><strong>Ravi’s note · {date(member.coachReview.at)}</strong><span className="vt-note-preview">{notePreview}</span></span><ChevronRight size={18} aria-hidden="true" />
         </button>
       </section>
-
-      <nav className="vt-records" aria-label="Assessments and personal metrics">
-        <Link to="/experience/assessment">Full assessment<ArrowRight size={16} aria-hidden="true" /></Link>
-        <Link to="/experience/evidence">My measurements<ArrowRight size={16} aria-hidden="true" /></Link>
-      </nav>
 
       <DetailSheet open={detail !== null} onClose={() => setDetail(null)} title={detail === 'coach' ? 'Ravi’s coach note' : 'Your direction'}>
         {detail === 'coach' ? <div className="vt-sheet-content">

@@ -1,48 +1,44 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Dumbbell, Home, Info, MessageCircle, MoreHorizontal, TrendingUp, Zap } from 'lucide-react'
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Dumbbell, FlaskConical, HeartHandshake, Home, TrendingUp, Zap } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useResearch } from './ResearchContext'
 import { DetailSheet } from './Visuals'
+import { memberSection, memberSections } from './navigation'
 import './research.css'
 
-const links = [
-  ['/experience', 'Today', Home],
-  ['/experience/training', 'Train', Dumbbell],
-  ['/experience/progress', 'Progress', TrendingUp],
-  ['/experience/coach', 'Coach', MessageCircle],
-  ['/experience/more', 'More', MoreHorizontal],
-]
+const icons = { today: Home, train: Dumbbell, progress: TrendingUp, care: HeartHandshake }
 
 export default function ResearchLayout() {
   const { user, loading } = useAuth()
   const { member, storageError } = useResearch()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const main = useRef(null)
   const [about, setAbout] = useState(false)
   const coach = pathname.startsWith('/coach')
   useEffect(() => {
     if (main.current) main.current.scrollTop = 0
     main.current?.focus({ preventScroll: true })
-  }, [pathname, loading])
+  }, [pathname, search, loading])
   if (loading) return <p role="status">Opening your experience...</p>
   if (!user?.demoPersonaId) return <Navigate to="/" replace />
   if (coach && user.role !== 'trainer') return <Navigate to="/experience" replace />
   if (!coach && user.role === 'trainer') return <Navigate to="/coach" replace />
   if (!coach && !member) return <Navigate to="/" replace />
   if (!coach && !member.onboarding.completed && pathname !== '/experience/setup') return <Navigate to="/experience/setup" replace />
-  const navigation = links.map(([to, label, Icon]) => label === 'More'
-    ? <Link key={to} to={to} aria-current={['/experience/more', '/experience/account', '/experience/nutrition', '/experience/evidence', '/experience/assessment'].includes(pathname) ? 'page' : undefined}><Icon size={20} /><span>{label}</span></Link>
-    : <NavLink key={to} to={to} end={to === '/experience'}><Icon size={20} /><span>{label}</span></NavLink>)
+  const navigation = memberSections.map(({ id, path, label }) => {
+    const Icon = icons[id]
+    return <Link key={id} to={path} aria-current={memberSection(pathname) === id ? 'page' : undefined}><Icon size={20} aria-hidden="true" /><span>{label}</span></Link>
+  })
   return (
     <div className="research-app">
       <a href="#research-content" onClick={(event) => { event.preventDefault(); main.current?.focus(); main.current?.scrollIntoView() }} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 rp-button">Skip to content</a>
       <header className="rp-header">
         <div className="rp-header-inner">
-          <Link to={coach ? '/coach' : '/experience'} className="flex items-center gap-2 font-bold text-lg"><Zap size={22} className="text-red-400" /> Twitch<span className="text-red-400">.</span></Link>
+          <Link to={coach ? '/coach' : '/experience'} className="flex items-center gap-2 font-bold text-lg"><Zap size={22} className="text-tp-red" /> Twitch<span className="text-tp-red">.</span></Link>
           <div className="flex items-center gap-3">
-            <button type="button" onClick={() => setAbout(true)} className="rp-icon-button" aria-label="About this demo"><Info size={19} /></button>
-            <Link to="/research" className="rp-secondary !min-h-11 !px-3 !py-1 !text-xs" aria-label="Open research controls">Demo controls</Link>
+            <button type="button" onClick={() => setAbout(true)} className="rp-icon-button" aria-label="Demo information and controls"><FlaskConical size={19} /></button>
+            {!coach && <Link to="/experience/account" className="rp-profile-link" aria-label="Open profile and settings" aria-current={pathname === '/experience/account' ? 'page' : undefined}>{member.initials}</Link>}
           </div>
         </div>
       </header>

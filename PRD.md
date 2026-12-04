@@ -15,9 +15,11 @@ recreational sport, competitive athlete, longevity, and returning to training)
 and one employed in-gym coach. No deployed services or credentials are required.
 
 The phone-first member experience starts at `#/experience`; setup is at
-`#/experience/setup`. Its Today, Train, Progress, Coach, and More navigation is
-shared with a desktop layout. Detailed evidence, nutrition, and preferences are
-secondary destinations. The connected staff workspace is at `#/coach`.
+`#/experience/setup`. Its Today, Train, Progress, and Care navigation is shared
+with a desktop layout. Profile/settings is a persistent header destination.
+Exercise references live inside Train, not in a separate primary Library tab.
+Progress owns measurements, full reports and Studies & methods; Care owns coach
+messages, physio/team access and nutrition. The connected staff workspace is at `#/coach`.
 The original implementation remains available at `#/login`, `#/dashboard`,
 and `#/trainer` for comparison.
 
@@ -74,9 +76,36 @@ coach/physio care-team shortcuts. Full explanations open in accessible sheets.
 Short screens and enlarged text retain scrolling rather than clipping controls.
 Chat has its own conversation scroll and composer; meal ideas use one selected
 meal rather than a stacked meal feed. The connected workout, progress/evidence
-and coach workflows remain available in their existing layouts. The one-set
-workout and single-metric progress refinements are follow-up work, not part of
-this published iteration.
+and coach workflows now use focused tasks instead of stacked editors. Train
+shows one exercise and one set, with Prepare / Workout / Finish tasks and a
+dedicated rest screen. Progress has Overview / Trends / Milestones; Trends and
+My measurements offers a compact numbers overview and one selected measure,
+with result/history/method drilldown.
+The coach chooses a member, then Review / Plans / Nutrition / Assessments /
+Messages / Profile. Plans and assessment entries similarly select one item.
+Primary actions remain reachable; short screens and enlarged text can scroll
+without clipping or hiding fields.
+
+The four bottom tabs remain **Today / Train / Progress / Care**. Today also
+exposes Workout / Nutrition / Assessment / Coach shortcuts. Train owns the
+exercise library and videos. Progress owns measurements, full assessment
+reports and studies through a visible **Data & science** entry. This compact
+hub at `#/experience/progress/science` offers My measurements / Full assessment /
+Studies & methods / Original data, without stacking their contents. Measurements and reports
+opened from the hub return there; the member study library also links back to
+it. Existing direct routes and contextual information icons remain available.
+Care owns messages and Nutrition. Profile/settings stays in the header, not a
+fifth bottom tab.
+
+Nutrition has Meal ideas / Plan example / Guidance. The original 12-week
+planner is reused as an explicitly illustrative, unassigned example, not
+silently treated as the selected member's prescription. Its compact view uses
+one week/day selection and Meals / Targets / Schedule tasks. Meal alternatives,
+daily targets, hydration, guidance and printing remain accessible. The actual
+member's connected nutrition note is in Guidance; legacy guidance selects one
+topic rather than stacking every advice card. Original legacy planner
+routes retain their default behavior; this is not a redesign of every legacy
+administrative/billing screen.
 
 The detailed assessment is a distinct destination at `#/experience/assessment`
 (and `#/coach/assessment` for staff). It preserves the original named sample,
@@ -93,6 +122,106 @@ not an implemented service or an automatic clinical interpretation. Source
 reference flags and comments remain attributed to the manually prepared example.
 There is no new physio authentication/workspace or simulated personal physio
 sign-off in this iteration.
+
+#### Mobile navigation and reference recovery
+
+The four primary sections consistently own secondary routes: measurement and
+assessment pages highlight Progress; exercise references highlight Train;
+messages and nutrition highlight Care. Old `#/experience/more` bookmarks redirect
+to profile/settings. Assessment shortcuts remember supported entry destinations;
+physio shortcuts open the ROM screen directly. Staff assessment resources are
+reachable from the coach Assessments view.
+
+The exercise catalog at `#/experience/training/library` reuses the original
+catalog and its existing external video URLs. Exact exercise-name matches may
+reuse a reference; different variations are not silently substituted. Session
+instructions come from the active/historical prescription. Browsing does not
+change logged sets, readiness, the session snapshot or rest deadline. Missing or
+unsupported video links are stated explicitly. These are third-party examples,
+not gym-authored recordings or additional prescribed exercises.
+
+Information icons open keyboard- and touch-operable sheets instead of
+hover-only tooltips. Calculation methods are available in either detail mode.
+`#/experience/progress/studies` (or `#/coach/studies`) now includes a newly
+researched, curated bibliography of 17 papers/guidelines, rather than claiming
+to recover the old index. There is no search field. Six topic groups organize
+methods and their papers: Strength & power, Movement & balance, Conditioning,
+Everyday function, Training & recovery, and Calculations & limits. Method deep
+links select the relevant group. Paper details distinguish relevant evidence
+from what the paper does not establish. Citations link to DOI publisher records;
+some publishers may require access. This is not a systematic evidence review.
+
+The shared reference data links assessment domains, legacy KPI/dimension info
+sheets and relevant member measurement protocols to the corresponding papers.
+Pure display arithmetic needs no clinical citation. The source report's raw
+values, authored flags and printable tables remain unchanged; its exact targets
+still need coach/physio verification and are not represented as published norms.
+Important boundaries include passive versus active ROM, modified versus full
+BESS, squat-jump versus CMJ DSI, RSI versus RSI-mod, age/population differences,
+and units of N/kg versus multiples of body weight. Legacy explanation copy no
+longer claims universal asymmetry injury cutoffs, causal ACWR danger zones, or
+validated composite scores/athletic ages. No clinical recalculation is added.
+
+The presentation uses flat neutral surfaces and existing brand-red actions,
+without the pink/peach session gradient. Facilitator controls retain scrolling.
+The connected member and coach UI uses a black canvas with open sections,
+borderless destination rows and restrained dividers instead of repeated nested
+cards. Underline tabs indicate task selection; primary actions use red pills,
+secondary actions use quiet neutral fills, and tertiary actions stay unfilled.
+The next-session hero, message bubbles, inputs, errors and modal sheets retain
+surfaces where they communicate function. Typography uses a calmer weight
+hierarchy; actual workout numbers are prominent rather than boxed form tiles.
+Touch targets remain at least 44px for shared controls, keyboard focus stays
+visible, and selected states remain identifiable in forced-colors mode.
+Optional per-resistance-set RIR is implemented for supported resistance
+exercises: 0 / 1 / 2 / 3 / 4 / 5+ / Not sure; blank means not recorded. It
+persists in local session history and is visible in coach review. Carries and
+throws do not request RIR. RIR is distinct from session-level effort and
+readiness, is never inferred, and does not automatically alter the plan.
+Editing actual reps, load or RIR reopens a completed set; planned values only
+become actual entries through the explicit Use planned values action. Library
+navigation/reload preserves the selected exercise/set and exact rest deadline.
+
+#### Measurement overview and original-data parity
+
+Today has a compact **Your numbers** row for latest weight and calculated BMI,
+with each result's date and change since its preceding recorded date. It opens
+**My measurements**, which defaults to an overview: Body / Performance, then
+Result / History / Method for an individual measure. Body includes weight,
+height, BMI and body-fat percentage; performance retains existing goal measures
+and deep links. Overview, chart and dated table use the same underlying records.
+Charts connect known dated observations with correctly spaced dates, not
+invented daily measurements. The vertical scale is explicitly disclosed.
+
+The coach can record dated body observations under **Assessments / Body
+measurements / Record**. Entered values and method/conditions notes persist
+locally and appear in that member's overview, trend, history and Today summary.
+Blank values stay missing, not zero. Every saved entry remains in history;
+multiple entries on a date use the last saved value per metric in the chart.
+These records do not create or alter performance baselines, training plans or
+workout logs. Existing version-1 saves without body observations remain valid.
+No fictional weight-loss trajectory or clinical result is seeded.
+
+BMI is weight (kg) / height (m) squared, calculated only from weight and height
+in the **same entry**. Older height is not silently carried forward. The UI
+does not interpret BMI as body fat, assign a diagnostic category, color a
+change as good/bad or generate coaching advice. Missing values/dates and
+insufficient trend history are explicit. Input bounds are prototype entry
+guards, not medical reference ranges.
+
+The legacy audit found height 178 cm and weight 74.2 kg in the original Arjun
+profile, but no measurement date and no dated weight/BMI history. Its body-fat
+field is blank. The separate score example lists 14.2% BF without a documented
+method; these examples are not combined. **Original data** under Data & science
+preserves the undated profile (BMI 23.42 calculated explicitly), all eleven
+dimension values/indexes and seven original composite-history observations.
+Those scores are illustrative, unvalidated concepts, not personal measurements
+or injury predictions. The preserved composite history is not relabeled as
+body-measurement history. Original radar/score explanations, goals/load charts
+and full coaching questionnaire remain reachable as explicitly older shared
+sample views, with a banner link back to Data & science. Account/billing and
+their placeholder boundaries remain unchanged. The separate Lavanya assessment
+and full print report, studies, videos and nutrition planner are retained.
 
 Twitch Performance currently operates with PowerBI dashboards fed by manually entered data per member. This process is slow, error-prone, non-scalable, and disconnected from the actual training loop.
 

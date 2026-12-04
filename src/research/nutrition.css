@@ -1,0 +1,39 @@
+.rp-nutrition { min-width: 0; }
+.rp-nutrition .rp-meal-art { min-height: 96px; }
+.rp-nutrition .rp-meal-art svg { width: 115px; height: 95px; }
+.rp-nutrition-views { overflow: visible; }
+.rp-nutrition-views button { flex: 1 1 0; min-width: 0; padding-inline: 5px; }
+.rp-nutrition-example { display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.rp-nutrition-example .card { padding: 12px 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.rp-nutrition-food-list { list-style: disc; padding-left: 18px; }
+.rp-nutrition-food-list li { padding-block: 2px; font-size: 13px; }
+.rp-nutrition-print-only { display: none; }
+.rp-nutrition-controls { display: grid; gap: 8px; }
+.rp-nutrition-controls .rp-nutrition-views { position: static; }
+.rp-nutrition-selectors { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.rp-nutrition-selectors .rp-field { min-width: 0; font-size: 12px; }
+.rp-nutrition-selectors .rp-input { padding-inline: 8px; }
+.rp-nutrition-schedule button { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 8px 10px; }
+.rp-nutrition-schedule button p { margin: 0; }
+.rp-nutrition-example .rp-field { display: grid; gap: 8px; }
+.rp-nutrition-example button { min-height: 44px; }
+.rp-nutrition-example > section:first-child button { min-width: 44px; }
+.rp-nutrition-example select { max-width: 100%; }
+.rp-nutrition-example .rp-nutrition-screen-hidden { display: none; }
+.rp-nutrition-example button:focus-visible,
+.rp-nutrition button:focus-visible,
+.rp-nutrition select:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+
+@media print {
+  .rp-nutrition > :not(#nutrition-view),
+  .rp-nutrition #nutrition-view > :not(.nutrition-print-area) { display: none !important; }
+  .rp-nutrition-example { background: white !important; font-size: 11px; }
+  .rp-nutrition-example .rp-nutrition-screen-hidden { display: block !important; }
+  .rp-nutrition-print-only { display: block; }
+  .rp-nutrition-example .card { break-inside: avoid; }
+  .rp-nutrition-example button,
+  .rp-nutrition-example label { display: none !important; }
+  .rp-nutrition-example .hidden.print\:block { display: block !important; }
+  .rp-nutrition-example .rp-nutrition-controls { display: none !important; }
+  .rp-nutrition-example .rp-nutrition-schedule button { display: grid !important; break-inside: avoid; }
+}

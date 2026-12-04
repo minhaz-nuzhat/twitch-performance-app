@@ -1,60 +1,24 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Info } from 'lucide-react'
 import clsx from 'clsx'
+import { DetailSheet } from './DetailSheet'
+import StudyReferences from './StudyReferences'
 
-/**
- * InfoTooltip — small ⓘ icon that shows a science/context bubble on hover.
- *
- * Props:
- *   text     — the explanation text
- *   size     — icon size (default 12)
- *   align    — 'left' | 'center' | 'right' (default 'left') — which side the bubble opens toward
- *   position — 'above' | 'below' (default 'above')
- */
-export function InfoTooltip({ text, size = 12, align = 'left', position = 'above', className }) {
-  const [show, setShow] = useState(false)
-
-  if (!text) return null
-
-  const vertClass = position === 'above'
-    ? 'bottom-full mb-1.5'
-    : 'top-full mt-1.5'
-
-  const horizClass = align === 'center'
-    ? 'left-1/2 -translate-x-1/2'
-    : align === 'right'
-      ? 'right-0'
-      : 'left-0'
-
+export function InfoTooltip({ text, size = 16, title = 'More information', className, children, referenceIds = [] }) {
+  const [open, setOpen] = useState(false)
+  if (!text && !children) return null
   return (
-    <span
-      className={clsx('relative inline-flex items-center flex-shrink-0', className)}
-      onMouseEnter={() => setShow(true)}
-      onMouseLeave={() => setShow(false)}
-      onFocus={() => setShow(true)}
-      onBlur={() => setShow(false)}
-    >
-      <button
-        type="button"
-        className="text-tp-muted hover:text-tp-soft transition-colors focus:outline-none p-0.5 leading-none"
-        tabIndex={0}
-        aria-label="More information"
-      >
-        <Info size={size} />
+    <span className={clsx('inline-flex items-center shrink-0', className)}>
+      <button type="button" className="rp-info-trigger" onClick={event => { event.stopPropagation(); setOpen(true) }} aria-label={title} aria-haspopup="dialog" aria-expanded={open}>
+        <Info size={size} aria-hidden="true" />
       </button>
-
-      {show && (
-        <div
-          className={clsx(
-            'absolute z-50 w-64 bg-tp-card border border-tp-border-bright rounded-xl p-3 shadow-[0_8px_32px_rgba(0,0,0,0.8)] pointer-events-none',
-            vertClass,
-            horizClass,
-          )}
-          role="tooltip"
-        >
-          <p className="text-tp-soft text-[11px] leading-relaxed">{text}</p>
-        </div>
-      )}
+      {typeof document !== 'undefined' && createPortal(<DetailSheet open={open} onClose={() => setOpen(false)} title={title}>
+        {text && <p>{text}</p>}
+        {children}
+        {referenceIds.length > 0 && <section><h3>Related research</h3><StudyReferences ids={referenceIds} /></section>}
+        {!children && referenceIds.length === 0 && <p className="rp-muted text-xs">No validated source or scoring specification is attached to this prototype measure. Do not treat it as a clinical result or a published norm.</p>}
+      </DetailSheet>, document.body)}
     </span>
   )
 }

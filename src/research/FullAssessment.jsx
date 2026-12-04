@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { Activity, ArrowLeft, ArrowRight, ClipboardCheck, Dumbbell, Info, Printer, Ruler, UserRound } from 'lucide-react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Activity, ArrowLeft, ArrowRight, ClipboardCheck, Dumbbell, Printer, Ruler, UserRound } from 'lucide-react'
 import { AssessmentDomain, PrintReport } from '../pages/Assessment'
 import { assessmentDomains, assessmentPrintTables, originalPerformanceReport as report, originalPhysioReport as physio, physioCounts } from './assessmentReport'
 import { DetailSheet } from './Visuals'
 import './assessment.css'
+import { assessmentReturnPath } from './navigation'
+import MethodInfo from './MethodInfo'
+import { assessmentDomainMethods } from '../data/scientificReferences'
 
 function BodyMap({ joint }) {
   const positions = { shoulder: [57, 57], elbow: [41, 96], wrist: [29, 130], hip: [75, 125], knee: [70, 172], ankle: [65, 216] }
@@ -13,7 +16,7 @@ function BodyMap({ joint }) {
     <circle cx="90" cy="21" r="15" fill="#65788c" />
     <path d="M90 39V48M58 56Q90 42 122 56L111 124H69Z" fill="#334455" stroke="#718499" strokeWidth="3" />
     <path d="M58 57L41 96 29 130M122 57L139 96 151 130M76 124L70 172 65 216M104 124L110 172 115 216" fill="none" stroke="#718499" strokeWidth="13" strokeLinecap="round" />
-    <circle cx={x} cy={y} r="13" fill="#f5809140" stroke="#f58091" strokeWidth="3" /><circle cx={180 - x} cy={y} r="7" fill="#92d6f1" />
+    <circle cx={x} cy={y} r="13" fill="#e6394640" stroke="#e63946" strokeWidth="3" /><circle cx={180 - x} cy={y} r="7" fill="#92d6f1" />
   </svg>
 }
 
@@ -23,8 +26,11 @@ function SourceTables({ domain }) {
 }
 
 export default function FullAssessment() {
-  const coach = useLocation().pathname.startsWith('/coach')
-  const [tab, setTab] = useState('summary')
+  const location = useLocation()
+  const [params] = useSearchParams()
+  const coach = location.pathname.startsWith('/coach')
+  const back = coach ? '/coach' : assessmentReturnPath(location.state?.returnTo)
+  const [tab, setTab] = useState(['summary', 'performance', 'physio'].includes(params.get('section')) ? params.get('section') : 'summary')
   const [domain, setDomain] = useState('bess')
   const [view, setView] = useState('charts')
   const [jointId, setJointId] = useState('hip')
@@ -36,8 +42,8 @@ export default function FullAssessment() {
     <div className="rp-page ar-page assessment-screen">
       <PrintReport />
       <header className="rp-compact-heading">
-        <div className="ar-title"><Link className="rp-icon-button" to={coach ? '/coach' : '/experience/progress'} aria-label="Back from full assessment"><ArrowLeft size={20} /></Link><h1>Assessment</h1></div>
-        <div className="ar-title"><button type="button" className="rp-icon-button" onClick={() => setAbout(true)} aria-label="Assessment team and calculation process"><Info size={20} /></button><button type="button" className="rp-icon-button ar-print" onClick={() => window.print()} aria-label="Print full assessment or save PDF"><Printer size={21} /></button></div>
+        <div className="ar-title"><Link className="rp-icon-button" to={back} aria-label="Back from full assessment"><ArrowLeft size={20} /></Link><h1>Assessment</h1></div>
+        <div className="ar-title"><MethodInfo id={tab === 'physio' ? 'physio' : tab === 'performance' ? assessmentDomainMethods[domain] : 'assessment'} title="Assessment calculation and sources" /><button type="button" className="rp-icon-button ar-print" onClick={() => window.print()} aria-label="Print full assessment or save PDF"><Printer size={21} /></button></div>
       </header>
       <div className="ar-identity"><span className="rp-pill">Original sample report</span><strong>{report.member.name}</strong><small>{report.member.assessmentDate} · {report.member.sport}</small></div>
       <nav className="rp-choice-row" aria-label="Full assessment sections">{[['summary', 'Overview'], ['performance', 'Performance'], ['physio', 'Physio ROM']].map(([id, label]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
@@ -63,7 +69,7 @@ export default function FullAssessment() {
           const maximum = Math.max(1, movement.right, movement.left, ...movement.reference.match(/\d+(?:\.\d+)?/g).map(Number))
           return <article className="ar-movement" key={movement.movement}><div><strong>{movement.movement}</strong><small>Reference {movement.reference}°{movement.status === 'review' ? ' · Review flagged' : ' · Within reference'}</small></div><div className="ar-lr-bars" aria-label={`Right ${movement.right} degrees, left ${movement.left} degrees; difference ${Math.abs(movement.right - movement.left)} degrees`}><span><i style={{ width: `${movement.right / maximum * 100}%` }} /><b>{movement.right}°</b></span><span><i style={{ width: `${movement.left / maximum * 100}%` }} /><b>{movement.left}°</b></span></div></article>
         })}</div>
-        <button type="button" className="ar-physio-note" onClick={() => setAbout(true)}><UserRound size={17} /> Physio interpretation & protocol <ArrowRight size={16} /></button>
+        <div className="rp-method-link"><button type="button" className="ar-physio-note" onClick={() => setAbout(true)}><UserRound size={17} /> Physio interpretation & protocol <ArrowRight size={16} /></button><MethodInfo id="physio" /></div>
       </div>}
       <DetailSheet open={about} onClose={() => setAbout(false)} title="Assessment team & process">
         <h3>Who evaluates it today?</h3>

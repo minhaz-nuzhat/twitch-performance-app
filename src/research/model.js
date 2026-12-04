@@ -1,4 +1,6 @@
 import { demoPersonas } from '../data/demoPersonas.js'
+import { rirOptions, supportsRir } from './mobileTasks.js'
+import { normalizeBodyValues, validBodyRecord, validMeasurementDate } from './bodyMeasurements.js'
 
 export const RESEARCH_STORAGE_KEY = 'tp_research_prototype_v1'
 export const SCENARIOS = [
@@ -142,7 +144,7 @@ export function createMember(personaId, today = localDate()) {
     nextCheckpoint: offsetDate(today, personaId === 'competitive' ? 7 : 14),
     nextSession: offsetDate(today, 2), completedSessions: personaId === 'returning' ? 3 : 8,
     plannedSessions: personaId === 'returning' ? 4 : 9,
-    program, evidence,
+    program, evidence, bodyMeasurements: [],
     preferences: { insightMode: persona.insightMode, researchConsent: false, photoCheckIns: false },
     onboarding: { step: 0, goal: data.goal, sport: persona.sport, context: persona.athleteContext, schedule: '2-3 days a week', experience: persona.trainingAge, healthNotes: '', coachingConsent: false, researchConsent: false, photoCheckIns: false, insightMode: persona.insightMode, completed: true },
     coachReview: { note: data.note, at: `${offsetDate(today, -1)}T10:00:00` },
@@ -203,6 +205,7 @@ export function applyScenario(member, scenario, today) {
     next.program.exercises = next.program.exercises.map((exercise) => ({ ...exercise, previous: '' }))
     next.messages = [{ id: `${next.id}-welcome`, sender: 'coach', text: next.coachReview.note, at: next.coachReview.at }]
     next.assessmentHistory = []
+    next.bodyMeasurements = []
     next.evidence = next.evidence.map((item) => ({ ...item, recorded: false }))
     next.milestones = next.milestones.map((item) => ({ ...item, complete: false }))
   }
@@ -278,6 +281,11 @@ export function researchReducer(state, action) {
       const log = member.workout.logs[action.exerciseId]?.[action.setIndex]
       if (!log) throw new Error('That set is not part of this session.')
       const next = { ...log, ...action.patch }
+      if (next.rir != null && !rirOptions.includes(next.rir)) throw new Error('Choose RIR from 0 to 4, 5+, Not sure, or leave it unrecorded.')
+      const loggedExercise = (member.workout.snapshot || member.program).exercises.find(item => item.id === action.exerciseId)
+      if (next.rir && !supportsRir(loggedExercise)) throw new Error('RIR is only recorded for the resistance exercises in this demo.')
+      if (['reps', 'load', 'rir'].some(key => Object.hasOwn(action.patch, key) && action.patch[key] !== log[key])) next.done = false
+      if (action.patch.done === true) next.done = true
       if (next.done && (!validNumber(next.reps, 1, 500) || !Number.isInteger(Number(next.reps)) || !validNumber(next.load, 0, 500))) throw new Error('Enter whole repetitions from 1 to 500 and a load from 0 to 500 kg before saving a set.')
       if (next.done) next.skipped = false
       if (next.skipped) next.done = false
@@ -352,6 +360,18 @@ export function researchReducer(state, action) {
       member.milestones[0].complete = true
       break
     }
+    case 'RECORD_BODY_MEASUREMENTS': {
+      if (typeof at !== 'string' || !Number.isFinite(Date.parse(at))) throw new Error('A valid recording timestamp is required.')
+      if (!validMeasurementDate(action.date) || action.date > localDate(new Date(at))) throw new Error('Choose a real measurement date on or before today.')
+      const values = normalizeBodyValues(action.values || {})
+      const note = requireText(action.note, 'Method / conditions note')
+      member.bodyMeasurements = member.bodyMeasurements || []
+      member.bodyMeasurements.push({
+        id: `body-${at}-${member.bodyMeasurements.length}`, date: action.date, ...values,
+        note, source: 'Coach-recorded', recordedAt: at,
+      })
+      break
+    }
     case 'UPDATE_NUTRITION':
       member.nutrition = { ...member.nutrition, ...action.patch }
       requireText(member.nutrition.title, 'Nutrition title')
@@ -382,11 +402,13 @@ export function isResearchState(value) {
         Array.isArray(member.evidence) && member.evidence.every((item) => typeof item.id === 'string' && Number.isFinite(item.current) && typeof item.recorded === 'boolean') &&
         Array.isArray(member.messages) && member.messages.every((item) => typeof item.text === 'string') &&
         Array.isArray(member.photos) && Array.isArray(member.assessmentHistory) && Array.isArray(member.milestones) &&
+        (member.bodyMeasurements === undefined || (Array.isArray(member.bodyMeasurements) && member.bodyMeasurements.every(validBodyRecord))) &&
         Array.isArray(member.nutrition?.meals) && member.coachReview?.at &&
         member.onboarding && Number.isInteger(member.onboarding.step) && member.onboarding.step >= 0 && member.onboarding.step <= 5 &&
         ['guided', 'advanced'].includes(member.preferences?.insightMode) &&
         ['not-started', 'active', 'completed', 'partial'].includes(member.workout?.status) &&
         member.program.exercises.every((item) => Array.isArray(member.workout.logs?.[item.id])) &&
+        Object.values(member.workout.logs).every(sets => Array.isArray(sets) && sets.every(set => set && (set.rir == null || rirOptions.includes(set.rir)))) &&
         member.workout.draft && typeof member.workout.draft.readiness === 'object' &&
         member.workout.feedback && typeof member.workout.feedback.status === 'string'
     })
