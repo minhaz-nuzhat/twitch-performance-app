@@ -1,10 +1,22 @@
 .rp-nutrition { min-width: 0; }
-.rp-nutrition .rp-meal-art { min-height: 96px; }
-.rp-nutrition .rp-meal-art svg { width: 115px; height: 95px; }
+.rp-nutrition-member-note { display: grid; gap: 4px; }
+.rp-nutrition-member-note h2 { font-size: 15px; }
+.rp-nutrition-member-note > p:last-child { font-size: 13px; }
+.rp-nutrition-ideas { border-top: 1px solid var(--rp-border, #34343b); padding-top: 8px; }
+.rp-nutrition-ideas > :not(summary) { margin-top: 12px; }
+.rp-nutrition details > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.rp-nutrition details > summary::before { content: '+'; }
+.rp-nutrition details[open] > summary::before { content: '−'; }
+.rp-nutrition details > summary:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 .rp-nutrition-views { overflow: visible; }
 .rp-nutrition-views button { flex: 1 1 0; min-width: 0; padding-inline: 5px; }
 .rp-nutrition-example { display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
 .rp-nutrition-example .card { padding: 12px 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.rp-nutrition-example > .rp-nutrition-controls { order: 1; }
+.rp-nutrition-example > section.grid { order: 2; }
+.rp-nutrition-example > .rp-nutrition-week { order: 3; border-top: 1px solid var(--rp-border, #34343b); padding-top: 12px; }
+.rp-nutrition-targets > div { gap: 12px; }
+.rp-nutrition-targets > div > div:last-child { width: 100%; }
 .rp-nutrition-food-list { list-style: disc; padding-left: 18px; }
 .rp-nutrition-food-list li { padding-block: 2px; font-size: 13px; }
 .rp-nutrition-print-only { display: none; }
@@ -36,4 +48,5 @@
   .rp-nutrition-example .hidden.print\:block { display: block !important; }
   .rp-nutrition-example .rp-nutrition-controls { display: none !important; }
   .rp-nutrition-example .rp-nutrition-schedule button { display: grid !important; break-inside: avoid; }
+  .rp-nutrition-example .rp-nutrition-schedule button[aria-pressed="true"] { border: 2px solid black !important; }
 }

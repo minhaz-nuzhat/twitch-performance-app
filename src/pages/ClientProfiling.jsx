@@ -3,7 +3,7 @@ import { useClientProfile } from '../hooks/useApi'
 import { CheckCircle2, ChevronDown } from 'lucide-react'
 import clsx from 'clsx'
 
-// ── Section definitions (8 sections, 43 questions total) ─────
+// ── Section definitions (8 sections, 41 questions total) ─────
 const SECTIONS = [
   {
     id: 'sport', icon: '🏏', label: 'Sport & Role',
@@ -89,6 +89,8 @@ const SECTIONS = [
 ]
 
 const TOTAL_Q = SECTIONS.reduce((a, s) => a + s.questions.length, 0)
+
+export { SECTIONS as CLIENT_PROFILE_SECTIONS }
 
 // ── Helpers ───────────────────────────────────────────────────
 function answered(form, keys) {

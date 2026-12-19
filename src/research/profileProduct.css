@@ -1,0 +1,141 @@
+.pf-product { max-width: 760px; gap: 16px; }
+.pf-product h1 { font-size: 24px; }
+.pf-product > .pf-back { font-size: 12px; min-height: 32px; }
+.pf-navigation { display: flex; border-bottom: 1px solid var(--rp-divider); }
+.pf-navigation a { flex: 1; min-height: 44px; display: flex; justify-content: center; align-items: center; padding: 8px; border-bottom: 3px solid transparent; font-size: 14px; color: var(--rp-muted); }
+.pf-navigation a[aria-current] { border-color: var(--rp-accent); color: #fff; font-weight: 600; }
+.pf-identity { display: flex; align-items: center; gap: 12px; padding-block: 4px; }
+.pf-avatar { display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0; border-radius: 50%; background: #302326; color: #f1c8cc; font-size: 18px; font-weight: 600; border: 3px solid #080808; outline: 1px solid #674047; }
+.pf-identity h2 { font-size: 20px; }
+.pf-identity p { color: var(--rp-muted); font-size: 12px; margin-top: 3px; }
+.pf-eyebrow, .pf-caption { color: var(--rp-muted); font-size: 11px; line-height: 1.5; }
+.pf-goal { gap: 12px; padding: 16px; border: 1px solid #3c3033; border-radius: 18px; background: radial-gradient(ellipse at 100% 0, #40252c80, transparent 70%), #171315; }
+.pf-goal-heading { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-items: center; gap: 4px; }
+.pf-goal-art { display: block; width: 100%; height: auto; overflow: visible; }
+.pf-art-halo { fill: #e48a9512; }
+.pf-art-spark { fill: #d3a665; }
+.pf-art-ground { fill: none; stroke: #8c7078; stroke-width: 1.5; stroke-linecap: round; }
+.pf-art-equipment { fill: none; stroke: #b7a39c; stroke-width: 3; stroke-linejoin: round; }
+.pf-art-shirt { fill: #d66374; stroke: #ec8491; stroke-width: 1; stroke-linejoin: round; }
+.pf-art-skin-fill { fill: #d4aa8e; }
+.pf-art-skin { fill: none; stroke: #d4aa8e; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.pf-art-legs { fill: none; stroke: #b1b8d3; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.pf-art-shoes { fill: none; stroke: #eee5da; stroke-width: 5; stroke-linecap: round; }
+.pf-art-bag { fill: #766d9a; stroke: #a9a0c9; stroke-width: 1.5; stroke-linejoin: round; }
+.pf-art-handle { fill: none; stroke: #d3b796; stroke-width: 3; stroke-linecap: round; }
+.pf-art-court { fill: none; stroke: #998b6b; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.pf-art-racket { fill: #c4b39715; stroke: #c4b397; stroke-width: 2; }
+.pf-art-shuttle { fill: #e7e5d7; stroke: #e7e5d7; stroke-width: 1; }
+.pf-art-bat { fill: #d4b481; stroke: #edcca0; stroke-width: 1; }
+.pf-art-ball { fill: #e27176; }
+.pf-art-weight { fill: none; stroke: #eee5da; stroke-width: 5; stroke-linecap: round; }
+.pf-art-target { fill: none; stroke: #dba6af; stroke-width: 3; stroke-linecap: round; }
+.pf-goal h2 { font-size: 18px; line-height: 1.4; }
+.pf-goal > p:not(.pf-eyebrow) { color: #c7c7cb; font-size: 13px; }
+.pf-goal .rp-link { font-size: 13px; }
+.pf-preference { padding: 10px 12px; border-left: 2px solid #e8c28c; background: #1c1914; font-size: 13px; overflow-wrap: anywhere; }
+.pf-preference h3 { font-size: 11px; color: #e8c28c; margin-bottom: 5px; }
+.pf-preference small { display: block; margin-top: 6px; font-size: 10px; color: var(--rp-muted); }
+.pf-product .pf-about h2, .pf-details-summary h2, .pf-team h2 { font-size: 15px; }
+.pf-about { gap: 12px; }
+.pf-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pf-fact { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 12px; border: 1px solid #2e2e36; border-radius: 12px; background: #15151a; }
+.pf-fact-top { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 6px; color: #c6b3e4; }
+.pf-fact-top > svg:last-child { color: #8b8994; }
+.pf-fact-label { color: #b8b5c2; font-size: 11px; }
+.pf-fact strong { font-size: 13px; line-height: 1.4; font-weight: 500; overflow-wrap: anywhere; }
+.pf-fact-q02b { background: #13191c; border-color: #29373f; }
+.pf-fact-q02b .pf-fact-top { color: #9dc9d9; }
+.pf-fact-q03 { background: #1c1713; border-color: #3a3027; }
+.pf-fact-q03 .pf-fact-top { color: #dcb584; }
+.pf-fact-q31 { background: #131b18; border-color: #273d33; }
+.pf-fact-q31 .pf-fact-top { color: #9fc5b2; }
+.pf-fact:hover { border-color: #77727f; }
+.pf-details-summary { gap: 12px; padding-block: 8px 16px; border-bottom: 1px solid var(--rp-divider); }
+.pf-detail-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pf-detail-tile { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; min-height: 76px; padding: 8px 3px; border-radius: 12px; background: #151515; border: 1px solid #292929; font-size: 11px; }
+.pf-detail-tile:hover { border-color: #77727f; background: #202020; }
+.pf-topic-sport { --pf-topic: #c6b3e4; }
+.pf-topic-health { --pf-topic: #e8a4ab; }
+.pf-topic-goals { --pf-topic: #e3c18d; }
+.pf-topic-physical { --pf-topic: #9dc9d9; }
+.pf-topic-recovery { --pf-topic: #b7b4e3; }
+.pf-topic-nutrition { --pf-topic: #a2c6a9; }
+.pf-topic-training { --pf-topic: #9fc5b2; }
+.pf-topic-mindset { --pf-topic: #d9b39a; }
+.pf-detail-tile svg, .pf-editor h2 svg { color: var(--pf-topic); flex-shrink: 0; }
+.pf-details-summary .rp-secondary { font-size: 13px; }
+.pf-row { display: flex; align-items: center; gap: 10px; min-height: 64px; padding-block: 10px; border-bottom: 1px solid var(--rp-divider); }
+.pf-row > svg { flex-shrink: 0; color: #b6cadd; }
+.pf-row > span { flex: 1; min-width: 0; }
+.pf-row > .pf-team-avatar { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 14px; font-size: 14px; font-weight: 600; }
+.pf-team-coach { background: #2a2420; color: #e3c3a3; border: 1px solid #46372b; }
+.pf-team-physio { background: #1c2830; color: #afccdb; border: 1px solid #2f4552; }
+.pf-row strong { display: block; font-size: 13px; font-weight: 500; }
+.pf-row small { display: block; color: var(--rp-muted); font-size: 11px; margin-top: 3px; }
+.pf-account-links { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.pf-account-links a { font-size: 12px; }
+.pf-editor { padding-block: 4px; }
+.pf-editor h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; }
+.pf-fields { display: grid; gap: 18px; margin-top: 8px; }
+.pf-fields label > span { font-size: 13px; }
+.pf-fields :is(input, textarea, select) { font-size: 16px; }
+.pf-fields textarea { resize: vertical; }
+.pf-section-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.pf-section-actions > * { min-width: 0; font-size: 12px; padding-inline: 8px; }
+.pf-review-link { justify-content: center; font-size: 13px; }
+.pf-review-heading h2 { font-size: 18px; }
+.pf-review-heading p { font-size: 13px; color: var(--rp-muted); }
+.pf-review-sections details { border-bottom: 1px solid var(--rp-divider); padding-block: 4px; }
+.pf-review-sections summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
+.pf-review-sections summary::before { content: '+'; color: var(--rp-muted); }
+.pf-review-sections details[open] summary::before { content: '-'; }
+.pf-review-sections summary > span { flex: 1; }
+.pf-review-sections summary small { font-size: 11px; color: var(--rp-muted); }
+.pf-review-facts { display: grid; gap: 14px; padding-block: 8px; }
+.pf-review-facts dt { font-size: 11px; color: var(--rp-muted); margin-bottom: 3px; }
+.pf-review-facts dd { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pf-review-sections .rp-link { font-size: 12px; }
+.pf-save-state { font-size: 11px; overflow-wrap: anywhere; }
+@media (max-width: 359px) {
+  .pf-goal { padding: 12px; }
+  .pf-goal-heading { grid-template-columns: minmax(0, 1fr) 104px; }
+  .pf-goal h2 { font-size: 16px; }
+  .pf-detail-tiles { gap: 6px; }
+}
+@media (min-width: 600px) {
+  .pf-goal-heading { grid-template-columns: minmax(0, 1fr) 180px; }
+  .pf-goal { padding: 20px; }
+  .pf-detail-tiles { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 899px) {
+  .pf-product { gap: 14px; }
+  .pf-product > .pf-back { min-height: 44px; }
+  .pf-navigation a { min-height: 48px; font-size: 13px; }
+  .pf-identity { gap: 14px; padding-block: 4px 8px; }
+  .pf-avatar { width: 56px; height: 56px; border: 0; outline: 0; background: linear-gradient(135deg, #5c1e28, #271317); color: #fff; }
+  .pf-goal { padding: 16px 0; border: 0; border-top: 1px solid var(--rp-divider); border-radius: 0; background: radial-gradient(ellipse at 100% 35%, #e6394614, transparent 65%); }
+  .pf-goal .pf-eyebrow { color: #ff8992; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+  .pf-art-halo { fill: #e6394614; }
+  .pf-art-spark { fill: #e63946; }
+  .pf-art-shirt { fill: #c1121f; stroke: #ff6875; }
+  .pf-art-legs { stroke: #a8a8ad; }
+  .pf-art-bag { fill: #383838; stroke: #a8a8ad; }
+  .pf-facts { gap: 0 20px; }
+  .pf-product .pf-fact { min-height: 110px; gap: 4px; padding: 14px 0; border: 0; border-bottom: 1px solid var(--rp-divider); border-radius: 0; background: transparent; }
+  .pf-product .pf-fact:hover { background: #ffffff04; }
+  .pf-product .pf-fact-top { color: var(--rp-accent); }
+  .pf-fact-label { color: #bcbcbc; }
+  .pf-fact-top > svg:last-child { color: #a8a8ad; }
+  .pf-detail-tiles { gap: 4px; }
+  .pf-detail-tile { min-height: 72px; border: 0; border-radius: 10px; background: transparent; color: #d0d0d0; }
+  .pf-detail-tile:hover { background: #191919; }
+  .pf-detail-tile svg, .pf-editor h2 svg { color: var(--rp-accent); }
+  .pf-details-summary .rp-secondary { justify-content: space-between; padding-inline: 0; border-radius: 0; background: transparent; }
+  .pf-details-summary .rp-secondary:hover { color: #fff; background: #ffffff04; }
+  .pf-row > .pf-team-avatar { width: 38px; height: 38px; flex-basis: 38px; border: 0; border-radius: 50%; }
+  .pf-team-coach { background: #35171c; color: #ff8992; }
+  .pf-team-physio { background: #202020; color: #dedede; }
+  .pf-row > svg { color: #a8a8ad; }
+  .pf-account-links a { min-height: 44px; }
+}

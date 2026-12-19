@@ -35,6 +35,6 @@ export function assessmentPrintTables(report = originalPerformanceReport) {
       }
     }
   }
-  for (const domain of assessmentDomains) collect(report.sections[domain.id], [domain.id], domain.fullLabel)
+  for (const domain of assessmentDomains) collect(report.sections[domain.id], [domain.id], report.sections[domain.id].title || domain.fullLabel)
   return tables
 }

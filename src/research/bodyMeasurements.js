@@ -1,11 +1,40 @@
+import { displayNumber as formatBodyValue, validDate } from './mobileTasks.js'
+import { roundedChange, validComparisonGoal } from './measurementChanges.js'
+
+export { formatBodyValue }
+
 export const bodyMetrics = [
   { id: 'weightKg', label: 'Weight', unit: 'kg', min: 1, max: 500 },
-  { id: 'bmi', label: 'BMI', unit: 'kg/m2' },
+  { id: 'bmi', label: 'BMI', unit: 'kg/m2', min: 1, max: 150 },
   { id: 'heightCm', label: 'Height', unit: 'cm', min: 30, max: 300 },
   { id: 'bodyFatPercent', label: 'Body fat', unit: '%', min: 0.1, max: 99.9 },
 ]
 
 export const recordedBodyMetrics = bodyMetrics.filter(metric => metric.id !== 'bmi')
+export const goalBodyMetrics = bodyMetrics.filter(metric => metric.id !== 'heightCm')
+
+export function normalizeBodyGoal(metricId, input) {
+  const metric = goalBodyMetrics.find(item => item.id === metricId)
+  if (!metric) throw new Error('Choose weight, BMI or body fat for a body-measurement goal. Height is a context measure.')
+  const goal = {}
+  for (const bound of ['min', 'max']) {
+    const raw = input[bound]
+    if (raw == null || (typeof raw === 'string' && !raw.trim())) goal[bound] = null
+    else {
+      if (!['string', 'number'].includes(typeof raw) || !Number.isFinite(Number(raw)) || Number(raw) < metric.min || Number(raw) > metric.max) throw new Error(`Goal values must be ${metric.min}-${metric.max} ${metric.unit}. These are entry bounds, not recommended targets.`)
+      goal[bound] = Number(raw)
+    }
+  }
+  if (!validComparisonGoal(goal)) throw new Error('Enter at least one goal bound, with the lower end no greater than the upper end.')
+  return goal
+}
+
+export function validBodyGoal(metricId, goal) {
+  const metric = goalBodyMetrics.find(item => item.id === metricId)
+  return Boolean(metric && validComparisonGoal(goal) && [goal.min, goal.max].every(value => value === null || (value >= metric.min && value <= metric.max)) &&
+    typeof goal.note === 'string' && goal.note.trim() && goal.note.length <= 2000 &&
+    typeof goal.updatedAt === 'string' && Number.isFinite(Date.parse(goal.updatedAt)))
+}
 
 export function validMeasurementDate(date) {
   return typeof date === 'string' && date >= '1900-01-01' && validDate(date)
@@ -67,9 +96,6 @@ export function bodySummary(records, metricId, asOf) {
 
 export function formatBodyChange(value) {
   if (!Number.isFinite(value)) return 'No comparison yet'
-  const rounded = Math.round(value * 100) / 100 || 0
+  const rounded = roundedChange(value)
   return `${rounded > 0 ? '+' : ''}${formatBodyValue(rounded)}`
 }
-import { displayNumber as formatBodyValue, validDate } from './mobileTasks.js'
-
-export { formatBodyValue }

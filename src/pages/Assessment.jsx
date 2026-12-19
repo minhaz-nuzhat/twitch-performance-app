@@ -107,6 +107,7 @@ function AlertBanner({ alert }) {
 }
 
 const SingleDomainContext = createContext(false)
+const ReportContext = createContext(data)
 
 function Section({ number, title, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -134,9 +135,9 @@ function Section({ number, title, defaultOpen = false, children }) {
 }
 
 function BessSection() {
-  const { bess } = data.sections
+  const { bess } = useContext(ReportContext).sections
   return (
-    <Section number={1} title="Modified BESS — Balance Assessment" defaultOpen>
+    <Section number={1} title={bess.title || 'Modified BESS — Balance Assessment'} defaultOpen>
       <div className="mt-4">
         <p className="text-tp-muted text-[10px] mb-2">{bess.chart.title}</p>
         <ResponsiveContainer width="100%" height={190}>
@@ -150,22 +151,22 @@ function BessSection() {
                 label={{ value: r.label, fill: r.color, fontSize: 9, position: 'insideTopRight' }}
               />
             ))}
-            <Bar dataKey="value" name="Sway (cm)" radius={[3, 3, 0, 0]}>
+            <Bar dataKey="value" name={bess.unitLabel || 'Sway (cm)'} radius={[3, 3, 0, 0]}>
               {bess.chart.data.map((d, i) => (
-                <Cell key={i} fill={d.value > d.norm ? '#e63946' : '#22c55e'} />
+                <Cell key={i} fill={bess.baselineOnly ? RIGHT : d.value > d.norm ? '#e63946' : '#22c55e'} />
               ))}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
       <AlertBanner alert={bess.alert} />
-      <DataTable cols={['Assessed Factor', 'Result (cm)', 'Norm', 'Status']} rows={bess.table} />
+      <DataTable cols={['Assessed Factor', bess.unitLabel || 'Result (cm)', 'Comparison', 'Status']} rows={bess.table} />
     </Section>
   )
 }
 
 function ImtpSection() {
-  const { imtp } = data.sections
+  const { imtp } = useContext(ReportContext).sections
   const donutData = [{ value: imtp.donut.value }, { value: 100 - imtp.donut.value }]
   return (
     <Section number={2} title="Isometric Mid-Thigh Pull (IMTP)">
@@ -211,13 +212,14 @@ function ImtpSection() {
           </div>
         ))}
       </div>
-      <DataTable cols={['Measured Factor', 'Result', 'Normative', 'Status']} rows={imtp.table} />
+      <DataTable cols={['Measured Factor', 'Result', 'Comparison', 'Status']} rows={imtp.table} />
     </Section>
   )
 }
 
 function LowerBodySection() {
-  const { lowerBody } = data.sections
+  const { lowerBody } = useContext(ReportContext).sections
+  const reference = lowerBody.asymmetryReference === undefined ? 10 : lowerBody.asymmetryReference
   return (
     <Section number={3} title="Lower Body Isometric Strength">
       <div className="grid sm:grid-cols-2 gap-4 mt-4">
@@ -235,7 +237,7 @@ function LowerBodySection() {
           </ResponsiveContainer>
         </div>
         <div>
-          <p className="text-tp-muted text-[10px] mb-2">Hamstring:Quad Ratio vs Target</p>
+          <p className="text-tp-muted text-[10px] mb-2">{reference === null ? 'Knee flexor:extensor force ratio (%)' : 'Hamstring:Quad Ratio vs Target'}</p>
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={lowerBody.hqData} margin={{ top: 4, right: 8, bottom: 0, left: -15 }}>
               <CartesianGrid stroke={GRID} vertical={false} />
@@ -243,7 +245,7 @@ function LowerBodySection() {
               <YAxis tick={AXIS} axisLine={false} tickLine={false} />
               <Tooltip content={<ChartTip />} />
               <Bar dataKey="actual" name="Actual" fill="#e63946" radius={[3,3,0,0]} />
-              <Bar dataKey="target" name="Target" fill="#22c55e" radius={[3,3,0,0]} />
+              {lowerBody.hqData.some(item => Number.isFinite(item.target)) && <Bar dataKey="target" name="Target" fill="#22c55e" radius={[3,3,0,0]} />}
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -264,30 +266,32 @@ function LowerBodySection() {
           </ResponsiveContainer>
         </div>
         <div>
-          <p className="text-tp-muted text-[10px] mb-2">Lower Body Asymmetry (%) — Norm &lt;10%</p>
+          <p className="text-tp-muted text-[10px] mb-2">{reference === null ? 'Lower-body side differences (%)' : 'Lower Body Asymmetry (%) — Norm <10%'}</p>
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={lowerBody.asymmetryData} layout="vertical" margin={{ top: 4, right: 20, bottom: 0, left: 8 }}>
               <CartesianGrid stroke={GRID} horizontal={false} />
               <XAxis type="number" tick={AXIS} axisLine={false} tickLine={false} />
               <YAxis dataKey="name" type="category" tick={{ ...AXIS, fontSize: 8 }} axisLine={false} tickLine={false} width={85} />
               <Tooltip content={<ChartTip />} />
-              <ReferenceLine x={10} stroke="#f59e0b" strokeDasharray="4 2" />
+              {reference !== null && <ReferenceLine x={reference} stroke="#f59e0b" strokeDasharray="4 2" />}
               <Bar dataKey="value" name="Asymmetry %" radius={[0,3,3,0]}>
                 {lowerBody.asymmetryData.map((d, i) => (
-                  <Cell key={i} fill={d.value > 10 ? '#e63946' : '#22c55e'} />
+                  <Cell key={i} fill={reference === null ? RIGHT : d.value > reference ? '#e63946' : '#22c55e'} />
                 ))}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
-      <DataTable cols={['Measured Factor', 'Result (kg)', 'Normative', 'Status']} rows={lowerBody.table} />
+      <DataTable cols={['Measured Factor', 'Result', 'Comparison', 'Status']} rows={lowerBody.table} />
     </Section>
   )
 }
 
 function UpperBodySection() {
-  const { upperBody } = data.sections
+  const { upperBody } = useContext(ReportContext).sections
+  const reference = upperBody.asymmetryReference === undefined ? 10 : upperBody.asymmetryReference
+  const gripReference = upperBody.gripReference === undefined ? 30.5 : upperBody.gripReference
   return (
     <Section number={4} title="Upper Body & Trunk Strength">
       <div className="grid sm:grid-cols-2 gap-4 mt-4">
@@ -305,17 +309,17 @@ function UpperBodySection() {
           </ResponsiveContainer>
         </div>
         <div>
-          <p className="text-tp-muted text-[10px] mb-2">Upper Body Asymmetry (%) — Norm &lt;10%</p>
+          <p className="text-tp-muted text-[10px] mb-2">{reference === null ? 'Upper-body side differences (%)' : 'Upper Body Asymmetry (%) — Norm <10%'}</p>
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={upperBody.asymmetryData} layout="vertical" margin={{ top: 4, right: 20, bottom: 0, left: 8 }}>
               <CartesianGrid stroke={GRID} horizontal={false} />
               <XAxis type="number" tick={AXIS} axisLine={false} tickLine={false} />
               <YAxis dataKey="name" type="category" tick={{ ...AXIS, fontSize: 8 }} axisLine={false} tickLine={false} width={95} />
               <Tooltip content={<ChartTip />} />
-              <ReferenceLine x={10} stroke="#f59e0b" strokeDasharray="4 2" />
+              {reference !== null && <ReferenceLine x={reference} stroke="#f59e0b" strokeDasharray="4 2" />}
               <Bar dataKey="value" name="Asymmetry %" radius={[0,3,3,0]}>
                 {upperBody.asymmetryData.map((d, i) => (
-                  <Cell key={i} fill={d.value > 10 ? '#e63946' : '#22c55e'} />
+                  <Cell key={i} fill={reference === null ? RIGHT : d.value > reference ? '#e63946' : '#22c55e'} />
                 ))}
               </Bar>
             </BarChart>
@@ -344,9 +348,9 @@ function UpperBodySection() {
               <XAxis dataKey="name" tick={AXIS} axisLine={false} tickLine={false} />
               <YAxis tick={AXIS} axisLine={false} tickLine={false} />
               <Tooltip content={<ChartTip />} />
-              <ReferenceLine y={30.5} stroke="#f59e0b" strokeDasharray="4 2"
+              {gripReference !== null && <ReferenceLine y={gripReference} stroke="#f59e0b" strokeDasharray="4 2"
                 label={{ value: '30.5 kg norm', fill: '#f59e0b', fontSize: 9, position: 'insideTopRight' }}
-              />
+              />}
               <Bar dataKey="value" name="kg" radius={[3,3,0,0]}>
                 {upperBody.gripData.map((d, i) => (
                   <Cell key={i} fill={d.name === 'Threshold' ? '#444' : '#22c55e'} />
@@ -356,17 +360,17 @@ function UpperBodySection() {
           </ResponsiveContainer>
         </div>
       </div>
-      <DataTable cols={['Measured Factor', 'Result', 'Normative', 'Status']} rows={upperBody.table} />
+      <DataTable cols={['Measured Factor', 'Result', 'Comparison', 'Status']} rows={upperBody.table} />
     </Section>
   )
 }
 
 function JumpSection() {
-  const { jump } = data.sections
+  const { jump } = useContext(ReportContext).sections
   const PHASE_COLORS = ['#f59e0b', '#3b82f6', '#e63946']
   const RSI_COLORS   = ['#e63946', '#22c55e', '#22c55e']
   return (
-    <Section number={5} title="Jump Performance — CMJ & Drop Jump">
+    <Section number={5} title={jump.title || 'Jump Performance — CMJ & Drop Jump'}>
       <div className="grid sm:grid-cols-2 gap-4 mt-4">
         <div>
           <p className="text-tp-muted text-[10px] mb-2">CMJ — Force Phase Summary (N)</p>
@@ -404,10 +408,10 @@ function JumpSection() {
         </div>
         <div>
           <p className="label mb-2">Drop Jump Metrics</p>
-          <DataTable cols={['Drop Jump Metric', 'Result', 'Target', 'Status']} rows={jump.dropJumpTable} />
+          {jump.dropJumpTable.length ? <DataTable cols={['Drop Jump Metric', 'Result', 'Target', 'Status']} rows={jump.dropJumpTable} /> : <p className="text-tp-soft text-xs">{jump.dropJumpNote}</p>}
         </div>
       </div>
-      <div>
+      {jump.dropJumpChart.length > 0 && <div>
         <p className="text-tp-muted text-[10px] mb-2">Drop Jump RSI vs Target Range</p>
         <ResponsiveContainer width="100%" height={160}>
           <BarChart data={jump.dropJumpChart} margin={{ top: 4, right: 8, bottom: 0, left: -15 }}>
@@ -420,13 +424,13 @@ function JumpSection() {
             </Bar>
           </BarChart>
         </ResponsiveContainer>
-      </div>
+      </div>}
     </Section>
   )
 }
 
 function MedBallSection() {
-  const { medBall } = data.sections
+  const { medBall } = useContext(ReportContext).sections
   return (
     <Section number={6} title="Med Ball Power">
       <div className="grid sm:grid-cols-2 gap-4 mt-4">
@@ -461,13 +465,13 @@ function MedBallSection() {
 }
 
 function AerobicSection() {
-  const { aerobic } = data.sections
+  const { aerobic } = useContext(ReportContext).sections
   const DSI_COLORS = ['#f59e0b', '#3b82f6', '#22c55e', '#22c55e']
   const vo2Display  = [{ value: aerobic.vo2 }, { value: Math.max(0, 60 - aerobic.vo2) }]
   return (
-    <Section number={7} title="Aerobic Capacity, Grip & Dynamic Strength Index">
+    <Section number={7} title={aerobic.title || 'Aerobic Capacity, Grip & Dynamic Strength Index'}>
       <div className="grid sm:grid-cols-2 gap-4 mt-4">
-        <div className="flex flex-col items-center justify-center gap-1">
+        {aerobic.primaryMeasurement ? <div className="flex flex-col items-center justify-center gap-2"><p className="text-tp-muted text-xs">{aerobic.primaryMeasurement.label}</p><p className="text-tp-white font-mono font-bold text-3xl">{aerobic.primaryMeasurement.value} <small className="text-sm">{aerobic.primaryMeasurement.unit}</small></p></div> : <div className="flex flex-col items-center justify-center gap-1">
           <p className="text-tp-muted text-[10px]">VO₂ Max (ml/kg/min)</p>
           <div className="relative w-32 h-32">
             <ResponsiveContainer width="100%" height="100%">
@@ -484,10 +488,10 @@ function AerobicSection() {
               <span className="text-tp-muted text-[9px]">ml/kg/min</span>
             </div>
           </div>
-        </div>
+        </div>}
         <div>
           <p className="text-tp-muted text-[10px] mb-2">Dynamic Strength Index (DSI)</p>
-          <ResponsiveContainer width="100%" height={140}>
+          {aerobic.dsiData.length > 0 && <ResponsiveContainer width="100%" height={140}>
             <BarChart data={aerobic.dsiData} margin={{ top: 4, right: 8, bottom: 0, left: -15 }}>
               <CartesianGrid stroke={GRID} vertical={false} />
               <XAxis dataKey="name" tick={{ ...AXIS, fontSize: 8 }} axisLine={false} tickLine={false} />
@@ -497,7 +501,8 @@ function AerobicSection() {
                 {aerobic.dsiData.map((_, i) => <Cell key={i} fill={DSI_COLORS[i] ?? '#666'} />)}
               </Bar>
             </BarChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer>}
+          {aerobic.dsiNote && <p className="text-tp-soft text-xs leading-relaxed">{aerobic.dsiNote}</p>}
         </div>
       </div>
       <AlertBanner alert={aerobic.alert} />
@@ -768,36 +773,43 @@ function AdvancedRomView() {
   )
 }
 
-function PrintReport() {
-  const { member } = data
+function PrintReport({ report = data, physio = romData } = {}) {
+  const { member } = report
+  const personal = Boolean(member.personaId)
   return (
     <div className="assessment-print-only hidden">
       <h1>Twitch Performance Assessment</h1>
-      <p><strong>Original sample report — not the selected demo member's measurements.</strong></p>
+      {!personal && <p><strong>Original sample report — not the selected demo member's measurements.</strong></p>}
       <p>{member.name} · {member.sport} · {member.position}</p>
-      <p>{member.assessmentDate} · Baseline assessment · Reviewed by {member.coach}</p>
-      <p>Manually prepared and evaluated report. Performance: {data.member.coach}. Physio: {romData.assessor}; movement findings reviewed with {romData.reviewedBy}.</p>
+      <p>{member.assessmentDate} · {personal ? 'Assessment review' : 'Baseline assessment'} · Reviewed by {member.coach}</p>
+      <p>Manually prepared and evaluated report. Performance: {member.coach}. Physio: {physio.assessor}; movement findings reviewed with {physio.reviewedBy}.</p>
+      {report.goal && <p><strong>Your goal:</strong> {report.goal}</p>}
       <h2>Coach priorities</h2>
-      {data.priorities.map((priority) => <div key={priority.id}><h3>{priority.priority}: {priority.title}</h3><p>{priority.description}</p></div>)}
+      {report.priorities.map((priority) => <div key={priority.id}><h3>{priority.priority}: {priority.title}</h3><p>{priority.description}</p></div>)}
       <h2>Key performance indicators</h2>
-      <table><thead><tr><th>Metric</th><th>Result</th><th>Reference</th><th>Status</th></tr></thead><tbody>{data.kpis.map((kpi) => <tr key={kpi.label}><td>{kpi.label}</td><td>{kpi.value} {kpi.unit}</td><td>{kpi.target}</td><td>{kpi.statusLabel}</td></tr>)}</tbody></table>
+      <table><thead><tr><th>Metric</th><th>Result</th><th>Reference</th><th>Status</th></tr></thead><tbody>{report.kpis.map((kpi) => <tr key={kpi.label}><td>{kpi.label}</td><td>{kpi.value} {kpi.unit}</td><td>{kpi.target}</td><td>{kpi.statusLabel}</td></tr>)}</tbody></table>
+      {report.recordedChecks && <><h2>Recorded goal checks at this visit</h2><table><thead><tr><th>Measure</th><th>Result</th><th>Source</th></tr></thead><tbody>{report.recordedChecks.map(check => <tr key={check.evidenceId}><td>{check.label}</td><td>{check.value} {check.unit}</td><td>{check.source}</td></tr>)}</tbody></table></>}
       <h2>Complete results</h2>
-      <table><thead><tr><th>Assessment</th><th>Factor</th><th>Result</th><th>Reference</th><th>Status</th></tr></thead><tbody>{data.fullResultsSummary.map((row, index) => <tr key={index}><td>{row.assessment}</td><td>{row.factor}</td><td>{row.result}</td><td>{row.norm}</td><td>{row.statusLabel}</td></tr>)}</tbody></table>
+      <table><thead><tr><th>Assessment</th><th>Factor</th><th>Result</th><th>Reference</th><th>Status</th></tr></thead><tbody>{report.fullResultsSummary.map((row, index) => <tr key={index}><td>{row.assessment}</td><td>{row.factor}</td><td>{row.result}</td><td>{row.norm}</td><td>{row.statusLabel}</td></tr>)}</tbody></table>
       <h2>Detailed performance measurements</h2>
-      {assessmentPrintTables().map((table) => <section key={table.id}><h3>{table.title}</h3><table><thead><tr>{table.columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{table.rows.map((row, index) => <tr key={index}>{row.map((value, cell) => <td key={cell}>{String(value)}</td>)}</tr>)}</tbody></table></section>)}
+      {Object.entries(report.sections).map(([id, section]) => section.protocol || section.reason ? <section key={id}><h3>{section.title || id}: protocol & selection</h3><p>{section.protocol || section.reason}</p>{section.dropJumpNote && <p>{section.dropJumpNote}</p>}{section.dsiNote && <p>{section.dsiNote}</p>}</section> : null)}
+      {assessmentPrintTables(report).map((table) => <section key={table.id}><h3>{table.title}</h3><table><thead><tr>{table.columns.map((column) => <th key={column}>{column}</th>)}</tr></thead><tbody>{table.rows.map((row, index) => <tr key={index}>{row.map((value, cell) => <td key={cell}>{String(value)}</td>)}</tr>)}</tbody></table></section>)}
       <h2>Physio range-of-motion screen</h2>
-      <p>{romData.measurementType} · {romData.protocol} · Assessed by {romData.assessor}</p>
-      <table><thead><tr><th>Joint</th><th>Movement</th><th>Right</th><th>Left</th><th>Difference</th><th>Reference</th><th>Status</th></tr></thead><tbody>{romData.joints.flatMap((joint) => joint.movements.map((movement) => <tr key={`${joint.id}-${movement.movement}`}><td>{joint.label}</td><td>{movement.movement}</td><td>{movement.right}°</td><td>{movement.left}°</td><td>{Math.abs(movement.right - movement.left)}°</td><td>{movement.reference}°</td><td>{movement.status === 'review' ? 'Physio review' : 'Within reference'}</td></tr>))}</tbody></table>
-      <p className="assessment-print-note">Reference flags and comments are from the manually authored example. They are not an automatic diagnosis or clearance. Automated backend calculation is a future goal, not an active service.</p>
+      <p>{physio.measurementType} · {physio.protocol} · Assessed by {physio.assessor}</p>
+      <p>{physio.summary.primaryFinding}</p><p>{physio.summary.programResponse}</p>
+      <table><thead><tr><th>Joint</th><th>Movement</th><th>Right</th><th>Left</th><th>Difference</th><th>Comparison</th><th>Status</th></tr></thead><tbody>{physio.joints.flatMap((joint) => joint.movements.map((movement) => <tr key={`${joint.id}-${movement.movement}`}><td>{joint.label}</td><td>{movement.movement}</td><td>{movement.right}°</td><td>{movement.left}°</td><td>{Math.abs(movement.right - movement.left)}°</td><td>{movement.reference}{/\d/.test(movement.reference) ? '°' : ''}</td><td>{movement.status === 'review' ? 'Physio review' : movement.status === 'within' ? 'Within reference' : 'Recorded'}</td></tr>))}</tbody></table>
+      <p className="assessment-print-note">{personal ? 'Recorded observations and review notes are interpreted with your goal and test setup. Planned targets and side differences are not diagnoses or clearance.' : 'Reference flags and comments are from the manually authored example. They are not an automatic diagnosis or clearance. Automated backend calculation is a future goal, not an active service.'}</p>
     </div>
   )
 }
 
-export function AssessmentDomain({ id }) {
+export function AssessmentDomain({ id, report = data }) {
   const domains = { bess: BessSection, imtp: ImtpSection, lowerBody: LowerBodySection, upperBody: UpperBodySection, jump: JumpSection, medBall: MedBallSection, aerobic: AerobicSection }
   const Domain = domains[id]
   if (!Domain) throw new Error('Choose an existing assessment domain.')
-  return <SingleDomainContext.Provider value><Domain /></SingleDomainContext.Provider>
+  const section = report.sections[id]
+  if (section.status === 'not-assessed') return <section className="rp-stack"><h2>{section.title}</h2><p className="rp-pill">Not assessed at this visit</p><p>{section.reason}</p></section>
+  return <ReportContext.Provider value={report}><SingleDomainContext.Provider value>{section.protocol && <p className="ar-caption">{section.protocol}</p>}<Domain /></SingleDomainContext.Provider></ReportContext.Provider>
 }
 
 export { PrintReport }

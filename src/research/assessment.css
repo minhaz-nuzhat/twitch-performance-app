@@ -70,3 +70,56 @@
 .ar-process strong { display: block; }
 @media (min-width: 900px) { .ar-domains > div { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ar-joint-picker { grid-template-columns: 110px minmax(0, 1fr); max-width: 570px; } .ar-body { width: 110px; height: 145px; } }
 @media (max-height: 760px) { .ar-highlight { gap: 5px; padding-block: 11px; } .ar-domains > div { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ar-domains button { font-size: 12px; padding: 5px; gap: 5px; } }
+
+.ar-client, .ar-client .ar-domain-detail, .ar-client .ar-source-tables, .ar-client .ar-source-tables > section { min-width: 0; }
+.ar-client .ar-data-caveat { border-left: 2px solid #e63946; padding-left: 10px; color: #c8c8c8; font-size: 12px; line-height: 1.6; }
+.ar-client .ar-domain-notes { display: grid; gap: 8px; color: #c8c8c8; font-size: 13px; line-height: 1.6; }
+.ar-client .ar-science-disclosure { font-size: 13px; line-height: 1.5; }
+.ar-client .ar-science-disclosure summary { min-height: 44px; padding-block: 12px; cursor: pointer; color: #ededed; }
+.ar-client .ar-science-disclosure summary:focus-visible { outline: 2px solid #e63946; outline-offset: 3px; }
+.ar-client .ar-science-disclosure[open] > .ar-domain-notes, .ar-client .ar-science-disclosure[open] > p { padding-bottom: 10px; }
+.ar-client .ar-caption, .ar-client .ar-movement small { font-size: 12px; line-height: 1.5; }
+.ar-client .rp-choice-row button, .ar-client select, .ar-client .ar-client-measurements summary { min-height: 44px; }
+.ar-client .ar-table-scroll { max-width: 100%; border-block: 1px solid #383838; }
+.ar-client .ar-table-scroll:focus-visible, .ar-client .ar-movements:focus-visible { outline: 2px solid #e63946; outline-offset: 3px; }
+.ar-client .ar-source-tables table { width: 100%; border-collapse: collapse; }
+.ar-client .ar-source-tables th, .ar-client .ar-source-tables td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #303030; }
+.ar-client .ar-source-tables th { color: #ededed; }
+.ar-client .ar-source-tables td { color: #c8c8c8; }
+.ar-client .ar-source-tables h3 { color: #ededed; font-size: 14px; }
+.ar-client .ar-client-chart { padding-block: 14px; border-bottom: 1px solid #383838; }
+.ar-client .ar-client-chart h3 { font-size: 15px; line-height: 1.5; }
+.ar-client .ar-client-chart h3 small { font-size: 12px; color: #c8c8c8; font-weight: 400; }
+.ar-client .ar-chart-scale { font-size: 12px; color: #b6bfc9; margin-block: 3px 12px; }
+.ar-client .ar-client-chart ul { display: grid; gap: 15px; list-style: none; padding: 0; }
+.ar-client .ar-client-chart li > strong { display: block; font-size: 13px; line-height: 1.5; margin-bottom: 5px; }
+.ar-client .ar-chart-series { display: grid; grid-template-columns: 58px minmax(0, 1fr) 100px; gap: 8px; align-items: center; min-height: 28px; font-size: 12px; }
+.ar-client .ar-chart-track { height: 7px; background: #303030; }
+.ar-client .ar-chart-track i { display: block; height: 100%; background: #e63946; }
+.ar-client .ar-chart-series b { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.ar-client .ar-chart-series b small { font-size: 11px; font-weight: 400; }
+.ar-client .ar-client-chart:has(.ar-series-1) .ar-series-0 .ar-chart-track i { background: #b6b6b6; }
+.ar-client .ar-client-summary, .ar-client .ar-client-measurements dl { display: grid; gap: 12px; }
+.ar-client .ar-client-summary > div, .ar-client .ar-client-measurements dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #303030; font-size: 13px; }
+.ar-client .ar-client-summary dt, .ar-client .ar-client-measurements dt { color: #c8c8c8; }
+.ar-client .ar-client-measurements summary { display: list-item; padding-block: 12px; cursor: pointer; font-size: 14px; }
+.ar-client .ar-client-measurements dd span { display: block; color: #b6bfc9; font-size: 12px; margin-top: 5px; }
+.ar-client .ar-right-key, .ar-client .ar-lr-bars i { background: #e63946; }
+.ar-client .ar-left-key, .ar-client .ar-lr-bars > span + span i { background: #b6b6b6; }
+.ar-client .ar-lr-bars > span { display: grid; grid-template-columns: 12px minmax(0, 1fr) 36px; gap: 4px; height: auto; min-height: 20px; }
+.ar-client .ar-lr-bars em { font-style: normal; font-size: 11px; }
+.ar-client .ar-lr-bars b { text-align: right; }
+.ar-client .ar-lr-bars i { min-width: 0; }
+.ar-client .ar-movements { max-height: none; overflow-y: visible; }
+.ar-client .ar-movement { border-color: #303030; }
+.ar-client .ar-measure-header { flex-wrap: wrap; }
+.ar-client .ar-team-icon, .ar-client .ar-domains button span { color: #e63946; }
+.ar-client .ar-dot-grid i { background: #b6b6b6; }
+.ar-client .ar-dot-grid i.review { background: #e63946; }
+.ar-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media print {
+  .ar-client .assessment-print-only .ar-table-scroll { overflow: visible; border: 0; }
+  .ar-client .assessment-print-only .ar-source-tables th, .ar-client .assessment-print-only .ar-source-tables td { white-space: normal; overflow-wrap: anywhere; }
+  .ar-client .assessment-print-only .ar-domain-notes, .ar-client .assessment-print-only .ar-caption, .ar-client .assessment-print-only .ar-source-tables h3 { color: #111827; }
+  .ar-client .assessment-print-only .ar-table-scroll:focus-visible { outline: none; }
+}

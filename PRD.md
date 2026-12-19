@@ -15,19 +15,78 @@ recreational sport, competitive athlete, longevity, and returning to training)
 and one employed in-gym coach. No deployed services or credentials are required.
 
 The phone-first member experience starts at `#/experience`; setup is at
-`#/experience/setup`. Its Today, Train, Progress, and Care navigation is shared
-with a desktop layout. Profile/settings is a persistent header destination.
-Exercise references live inside Train, not in a separate primary Library tab.
-Progress owns measurements, full reports and Studies & methods; Care owns coach
-messages, physio/team access and nutrition. The connected staff workspace is at `#/coach`.
+`#/experience/setup`. Its Today, Train, Progress, Nutrition and Assessment
+navigation is shared with a desktop layout. The phone hamburger menu exposes the
+complete client offering in visual groups; coach messages are a persistent
+top-right action. The existing desktop sidebar remains unchanged.
+Exercise references live inside Train and at the working set. Progress owns
+longitudinal measurements and analytics; Assessment and Physio are dated report
+services. Coach guidance is separate from the conversation. The connected staff
+workspace is at `#/coach`; its screens are not redesigned in this client pass.
 The original implementation remains available at `#/login`, `#/dashboard`,
 and `#/trainer` for comparison.
+
+#### Client review stages
+
+Review is approval-gated, beginning with Navigation + Home: the complete menu,
+five bottom destinations, persistent messages action, workout call to action,
+goal/workout explanations, Data & AI insights with method information, and
+care-team links. Existing saved implementations on linked pages remain available,
+but their presence does not mean they have passed their own product review.
+Training, Progress, Data & AI insights, Nutrition, Assessment, Physio,
+Coaching/Messages, and Profile/Settings are reviewed in subsequent stages.
+The Nutrition route opens a personal Overview / Meals / Guidance service.
+The complete 12-week cricket planner remains accessible through Plan library.
+Assessment opens a personal Overview / Results / History / Your visit service;
+the member's complete detailed report is a primary action.
+Physio opens a personal Overview / Your visit / Reports service, with the
+member's dated movement findings, joint measurements and team review.
+Each stage must build and work locally before review. Public publishing requires
+separate approval.
 
 Each persona has distinct goals, prescriptions, measured/self-reported evidence,
 coaching notes, and practical meal examples. Member actions and staff review,
 measurement entry, plan edits, and messages share one local state model.
 Submitted feedback is not marked reviewed until the coach explicitly reviews
 it. Changing roles does not reset that state.
+
+#### Client journey consistency
+
+Client drilldowns use destination-labelled exits (for example, Back to Training
+calendar, Assessment report, or Membership & billing), rather than a generic
+Back or an unrelated default page. Return context retains the originating query
+selection and its parent journey. Switching product tabs or opening an
+explanation does not discard that context. Conversation, Studies & methods,
+exercise references, reports and source examples return to the task that opened
+them; standalone links still have a safe client destination. These changes do
+not redesign the employed-coach workspace.
+Signing out from either the client menu or Settings returns directly to the
+demo chooser, without a competing menu-history navigation. It clears the session
+and token, not saved research records or unsent-message drafts. Resume on the
+chooser reopens those saved records; storage failures remain visible.
+
+On phones, active product tabs use the same red selection treatment, decorative
+service panels stay charcoal rather than introducing a separate blue identity,
+and secondary actions retain touch-sized targets. Clinical/status colors remain
+meaningful rather than becoming decoration.
+
+The complete personal assessment remains available, including all performance
+domains, source-value tables, protocols, movement findings, 26 ROM results and
+the full print/PDF content. Client charts show exact values, units, side/series
+labels and a zero-based local scale, not unexplained colored bars. Force readings
+supplied in kg-force are labelled kg-force (kgf); ratios and derived estimates remain
+identified in their tables. Horizontal tables scroll within a labelled,
+keyboard-focusable region instead of widening the phone page.
+Setup and interpretation notes are expandable so the visuals remain prominent;
+the complete explanations stay in the print content.
+
+No age-, sex- or sport-matched population norms have been supplied for these
+prototype reports. Their illustrative measurements, recorded baselines, planned
+targets and review flags must not be presented as population percentiles,
+normative cut-offs, diagnoses or clearance. The distinction is visible in both
+the interactive report and its print content. Original reference datasets remain
+explicitly separate from the client's personal report; unassessed measures stay
+unassessed rather than receiving sample values.
 
 The launcher and separate `#/research` controls support six repeatable starts:
 ready to train, just joined, awaiting feedback review, coach follow-up, rest day,
@@ -73,12 +132,64 @@ State-transition regression tests use Node's built-in runner:
 The member shell is a viewport-height application, not a document-length feed.
 Today uses a compact next-session visual, actual attendance ring, goal rail and
 coach/physio care-team shortcuts. Full explanations open in accessible sheets.
+On mobile, Today, My profile, Membership & billing and Leaderboard share the
+Twitch black/charcoal and red visual language. A restrained red session wash,
+illustrated profile goal and membership pass provide focal points; other
+content uses open groups, integrated lists and single dividers rather than
+nested outlined cards. Flat red-underlined account-page tabs keep subviews
+visible. Small paid-status and podium accents retain their semantic colours.
+This visual treatment preserves all content, group order, destinations and
+persona-specific states; desktop and print styles are unchanged.
 Short screens and enlarged text retain scrolling rather than clipping controls.
 Chat has its own conversation scroll and composer; meal ideas use one selected
 meal rather than a stacked meal feed. The connected workout, progress/evidence
 and coach workflows now use focused tasks instead of stacked editors. Train
-shows one exercise and one set, with Prepare / Workout / Finish tasks and a
-dedicated rest screen. Progress has Overview / Trends / Milestones; Trends and
+opens a product overview, with program, calendar, library and workout history.
+Training uses compact Overview / My plan / Calendar / History navigation and a
+persistent Library action. The overview prioritizes starting or continuing the
+workout, with goal-related rationale and Ravi's instructions.
+The visual overview uses a compact dated workout card, planned-duration and
+exercise-count facts, one prominent session action and an expandable ordered
+exercise preview. Workout and plan information controls open their rationale;
+active or saved-today workout previews and guidance use that workout's snapshot.
+Ravi's guidance, a current-week-only block indicator, a dated next-session tile
+and saved-history entry remain distinct. The week indicator does not imply
+completed attendance or a future prescription. Rest and unscheduled states offer
+calendar planning without enabling an unscheduled workout; missing-plan states
+retain coach contact and library access.
+Plan weeks retain
+the current prescription; future weeks show a coach-review next step rather than
+mislabeling today's exercises as a future prescription. Calendar month/date and
+history filters live in the URL, surviving library and contextual chat returns.
+Calendar changes schedule the current prescription without changing attendance
+or saved logs. Guides opened from a plan, active session or historical workout
+use that context's prescription, not an unrelated current snapshot.
+Member-facing training text stays in character; prototype setup and storage
+explanations belong in the launcher and About this demo.
+The workout at `#/experience/training/session` shows one exercise and one set,
+with Warm-up / Sets / Finish tasks and a dedicated rest screen. Training's four
+product tabs remain available inside every workout stage, with an explicit Back
+to Training link. Overview remains the parent location. Navigating away does not
+finish or pause a session: Continue workout restores its stage, exercise, set,
+actual entries, optional RIR, warm-up/cool-down marks and feedback drafts. Active
+rest uses its original absolute deadline; explicitly paused rest stays paused.
+Warm-up uses ordered preparation notes and an exercise preview, with separate
+actions to record completion or proceed without recording it. Completion can be
+undone. Sets prioritize exercise/set selection, the prescription and actual
+reps/load and a visible optional Reps left (RIR) field for supported resistance
+exercises. A plain-language good-form prompt and method control explain RIR;
+it is never preselected or hidden in a disclosure. Skip/reopen actions, manual
+rest and technique notes are in an expandable Set actions & notes section.
+Planned values require an explicit
+Use plan action. Finish shows completed, skipped and unrecorded set counts, an
+optional cool-down, required session effort, optional coach note and discomfort
+flag. Saving explicitly distinguishes partial from completed, ends recording,
+keeps saved actuals read-only and marks feedback pending review. Rest correction,
+guides, library and saved-record access are preserved. Workout content scrolls
+as one page beneath the two navigation levels, including on short screens.
+Progress has
+explicit overview, goals/milestones, training-trends and photo destinations.
+Trends and
 My measurements offers a compact numbers overview and one selected measure,
 with result/history/method drilldown.
 The coach chooses a member, then Review / Plans / Nutrition / Assessments /
@@ -86,51 +197,355 @@ Messages / Profile. Plans and assessment entries similarly select one item.
 Primary actions remain reachable; short screens and enlarged text can scroll
 without clipping or hiding fields.
 
-The four bottom tabs remain **Today / Train / Progress / Care**. Today also
-exposes Workout / Nutrition / Assessment / Coach shortcuts. Train owns the
-exercise library and videos. Progress owns measurements, full assessment
-reports and studies through a visible **Data & science** entry. This compact
+The five bottom tabs are **Today / Train / Progress / Nutrition / Assessment**.
+The phone header menu is a visual directory with a distinct Today shortcut and
+five open groups: Train & fuel, Your care, Your progress, Insights & community,
+and Your account. Red-accented icons and charcoal two-column tiles make the
+groups scannable within the black/red brand palette; Today has a deep-red
+surface and the current destination has a red border. Account links are quieter
+neutral rows. There are no collapsed groups,
+new submenu pages or extra taps. All 18 original destinations remain directly
+available, including Leaderboard for members without a Today spotlight.
+Active destinations have a border and accessible current-page cue; tiles also
+add a check mark, not colour alone. Query selections, overlay Back/focus and working-page scroll
+remain intact. This refinement is scoped to the mobile drawer; the existing
+desktop sidebar rendering and order are retained.
+It includes training plan, exercise library, workout history, nutrition, coach
+guidance, progress, goals/milestones, body measurements, performance/AI insights,
+assessment, physio, photo check-ins, data/science, leaderboard, full profile,
+membership/billing, settings and sign out. The header chat action returns to its
+origin; unsent member drafts are scoped to the persona and persist locally.
+Menu and exercise-guide overlays close safely through Back without changing
+the working set. Client layout follows the visual viewport for keyboard/short
+screen reflow without changing the coach layout.
+
+Today exposes Workout / Nutrition / Assessment / Guidance shortcuts and direct
+care-team links to Coach Ravi's conversation and the Physio service. Train owns
+the exercise library and videos. Progress offers a visible **Data & science**
+entry. This compact
 hub at `#/experience/progress/science` offers My measurements / Full assessment /
-Studies & methods / Original data, without stacking their contents. Measurements and reports
+Studies & methods / Source examples, plus native Data & AI insights, without
+stacking their contents. Measurements and reports
 opened from the hub return there; the member study library also links back to
 it. Existing direct routes and contextual information icons remain available.
-Care owns messages and Nutrition. Profile/settings stays in the header, not a
-fifth bottom tab.
+Profile, settings and membership are explicit menu destinations. Older Care,
+Coach and Account bookmarks redirect to guidance, messages and settings.
 
-Nutrition has Meal ideas / Plan example / Guidance. The original 12-week
-planner is reused as an explicitly illustrative, unassigned example, not
-silently treated as the selected member's prescription. Its compact view uses
-one week/day selection and Meals / Targets / Schedule tasks. Meal alternatives,
-daily targets, hydration, guidance and printing remain accessible. The actual
-member's connected nutrition note is in Guidance; legacy guidance selects one
-topic rather than stacking every advice card. Original legacy planner
-routes retain their default behavior; this is not a redesign of every legacy
-administrative/billing screen.
+Today has a compact **Data & AI insights** entry at `#/experience/performance`,
+with a calculation/source information control alongside it. The native client
+surface uses a compact header and Overview / Radar & explore / History views.
+The eight-dimension radar lives only in its dedicated exploration view, alongside
+all eleven dimension details. Each fictional persona has a distinct authored
+assessment profile, goal-specific insight and next action, not the shared
+original Arjun score. Composite points are the rounded mean of eight profile
+dimensions; both dated checkpoints, deltas and history use the same arithmetic.
+The other three dimensions describe habits and training context, not individual
+injury probability. Raw assessment comparisons use the member's saved evidence
+and remain separate from authored profile points; no raw-to-score normalization
+or live AI calculation is implied. A member awaiting baseline sees an assessment
+entry rather than a populated profile. Method sheets explain what is compared,
+the score bands, practical interpretation and limits. Athletic age remains
+preference-gated and unassessed without a conversion model. The original
+`#/performance` remains available for comparison, with its legacy return rules.
+Why-this-goal and why-this-workout reasoning remain accessible on Today.
 
-The detailed assessment is a distinct destination at `#/experience/assessment`
-(and `#/coach/assessment` for staff). It preserves the original named sample,
-Lavanya C, rather than silently presenting those cricket measurements as
-another persona's results. All seven performance domains and all 26 physio ROM
-measurements across six joints remain available. Print/save-PDF includes the
-entire report and raw performance datasets irrespective of the selected tab.
-Personal check-in measurements remain separate and retain their existing state.
+Progress has compact, persistent **Overview / Goals / Trends / Photos** product
+navigation. Overview leads with the member's goal, dated changes and Ravi's next
+step, with review requests and a dated coach note available in context. The
+summary counts only measured movement toward each metric's directional target,
+and prioritizes a measure moving away for discussion; it is not an overall
+health score. Body measurements and Data & AI insights remain direct entries.
+Dates use readable day/month/year labels.
+The Overview uses a compact focus banner, one grouped checkpoint surface with
+muted starting values and prominent latest values, directional change badges,
+an identifiable coach-guidance section, and a three-stop cycle preview driven
+by the actual milestone states. No decorative trend series or overall health
+percentage is invented. Measurement and goal methods stay available from each
+information control; full measurement rows remain single-column on phones.
+
+Progress Overview blends the original before/after visual pattern with the
+selected member's own dated evidence. Before is the earliest dated observation,
+Now the latest; missing or unrecorded values never become original shared sample
+scores. It reuses measurement comparisons, goal-aware change colors, information sheets
+and protocol references. Tapping a tile opens its result, rationale and recorded
+history, using the same earliest observation as the overview and goal-distance
+bar. Body measurement overviews
+retain their compact layout.
+
+The training-cycle preview opens a coach-led timeline in Goals & milestones: recorded
+baseline, assigned current phase/week, and planned reassessment. Completion uses
+explicit milestone state and recorded evidence, never an elapsed week or passed
+checkpoint date. New/no-plan states offer coach actions; overdue checkpoints say
+review is due, not that reassessment occurred. Optional image check-ins remain
+separate. This adapts the original storytelling without copying its sample
+Foundation/Power-block dates or claiming a new automated program.
+
+Goals keeps current-to-target comparisons and the coach-led milestone timeline.
+Trends leads with saved workouts, completed sets and Monday-start weekly
+execution; partial workouts remain explicitly labeled. Effort and AU/RPE load
+calculations are progressively disclosed and remain unavailable without actual
+numeric inputs. Saved workout details return to Trends when entered from there.
+Methods returns to the originating Progress page.
+
+Photos is opt-in. Adding a check-in is a separate expandable task, retaining
+the explicit fictional-sample-only consent, file validation, dated front/side/back
+views, captions, preview and transactional save. Existing images, duplicate views,
+incomplete sets and removal are retained inside expandable dated check-ins.
+Matched-view comparisons keep pose and dates in the URL, survive Methods/chat
+returns, and do not reset page scroll when changing comparison selections.
+Invalid or removed selections show a reset action instead of silently comparing
+different images. No real health photos or automated image analysis are used.
+
+Nutrition opens a compact personal service: Overview / Meals / Guidance.
+Each of the five clients has their own authored focus, Ravi note, meal choices,
+vegetarian alternatives and goal-related reasoning. The overview prioritizes
+one practical action and a contextual coach conversation rather than calorie
+charts or an unassigned athlete plan. Meals selects one meal at a time, shows
+why it fits and supports vegetarian browsing without treating alternatives as
+allergy-vetted or nutritionally equivalent. Missing alternatives and empty meal
+lists have explicit next steps. Guidance covers timing, hydration, individual
+targets and qualified specialist support; no personal calorie, macro, fluid
+target, intake log or compliance score is invented.
+Untouched version-one nutrition fixtures receive the new persona presentation
+without rewriting saved state. Custom coach notes, titles and meal edits remain
+authoritative. New persona resets use the updated fixtures.
+The complete original 12-week cricket planner is retained in Plan library:
+all weeks, day types, quantities, macros, alternatives, hydration and rationale.
+Its reference identity remains explicit, without dominating personal pages or
+being presented as another client's assignment. Week/day/meal/topic selections
+and personal meal/filter choices live in the URL, including contextual message
+returns and browser Back. Selection changes preserve scroll; changing service
+pages or planner sections starts at the top. Invalid selections show reset
+actions. Personal printing includes every meal in the current food filter,
+the client's goal and coach note. Reference printing retains the schedule,
+targets, every selected-day meal and guidance. Standalone legacy planner routes
+retain their original default behavior.
+
+Assessment at `#/experience/assessment` puts the member's own recorded checks
+first. Overview connects their goal, a measured next step and planned review;
+Results shows one measure with source, date, baseline/current/target comparison,
+coach interpretation, test setup and Studies links. History groups canonical
+dated observations, not attended visits or invented full assessment sessions.
+Selecting an older observation opens that date's value and recorded note, never
+the latest interpretation relabelled as historical; current targets remain
+explicitly current. A direct latest-result action is available on older results.
+Unrecorded, invalid, future or awaiting-baseline evidence is not displayed as a
+personal result. The first-assessment state instead explains the next step.
+Measure/date selection lives in the URL and preserves task scrolling; switching
+Assessment pages starts at the top. Invalid selections show a reset action.
+
+Your visit explains goal agreement, preparation and coach/physio responsibilities.
+The checkpoint is planned, not an appointment. An explicit assessment request
+sends a normal member message through the existing persistent conversation,
+including the goal and relevant checkpoint. The sent state is derived from that
+saved message, without overwriting an unsent conversation draft, manufacturing
+a coach reply or confirming a booking. Follow-up happens in the conversation.
+
+The detailed report is a distinct destination at
+`#/experience/assessment/report` (and unchanged `#/coach/assessment` for staff).
+Legacy client `section/domain/detail/joint` bookmarks redirect to the detailed report
+with their selections intact. Product navigation remains available and contextual
+Studies/conversation returns accept the full report URL.
+Each of the five fictional members has an independently authored performance
+and physio dataset, including goals, force and strength trials, selected power
+tests, 26 active ROM readings, findings and coach notes. These are not renamed
+or scaled copies of Lavanya's original report. Seven domain destinations
+remain available; Kavita and Dev explicitly have no jump or throwing trials.
+Kavita's supported timed balance holds are not labelled modified BESS.
+Walking distance and self-reported comfortable sessions are not VO2 estimates.
+Planned targets and descriptive side differences are not clinical cut-offs.
+Print/save-PDF includes every domain, selection/protocol note, raw source
+dataset, recorded goal check and all 26 ROM readings regardless of the open tab.
+
+The full report is a stable dated fixture snapshot anchored to all three valid
+original goal-check records on the same nonfuture date. Later individual
+checks do not rewrite it. Missing, invalid, unrecorded or awaiting-baseline
+evidence gives an explicit pending report, never a fallback to another person.
+One newly entered check cannot manufacture a complete test battery.
+No persistence schema or member state is changed by building reports.
+The original Lavanya datasets and staff report remain unchanged for legacy use.
 
 Today, coaches and the in-gym physio manually calculate/evaluate the detailed
 assessment. The coach owns training prescription; the physio evaluates movement
-findings in coordination with the coach. Backend calculation is a future goal,
-not an implemented service or an automatic clinical interpretation. Source
-reference flags and comments remain attributed to the manually prepared example.
-There is no new physio authentication/workspace or simulated personal physio
-sign-off in this iteration.
+findings in coordination with the coach. The personal fixtures identify Ravi and
+Nisha Rao, physiotherapist. Frontend display derivations are tested, but no
+backend calculation service or automatic clinical interpretation is connected.
+Physio has a dedicated client entry at `#/experience/physio`, with compact
+Overview / Your visit / Reports navigation. Each persona's authored focus
+relates to their own activities and current goal. Authored movement observations
+belong to that member's report and do not imply diagnosis, injury history or clearance.
+Only explicitly submitted workout discomfort is surfaced; unsent feedback drafts
+are not treated as shared concerns. Reports presents the member's dated movement
+review and team notes, or a genuine pending state before assessment.
+
+Your visit explains coordination, preparation, roles and confirmation of any
+fee. A deliberate request sends the goal and any shared discomfort flag through
+the same persistent conversation as Assessment requests. Both services reuse
+the request component, preserve unsent message drafts, surface storage errors
+and derive sent state from saved member messages. Neither creates a booking,
+automatic coach response or exercise change.
+
+The personal Findings / Joint results report is available at
+`#/experience/physio/report`, including authored findings, all 26 ROM measures,
+review flags, methods and full printing. Legacy Physio findings/joint URLs
+redirect there with query selections intact. Personal service navigation stays
+available above the report. Domain, chart/source view and joint selections are
+carried in the client URL, including contextual returns from studies and
+messages. There is no new physio authentication/workspace, booking or
+automatically generated sign-off.
+
+#### Coaching and conversation
+
+`#/experience/guidance` and `#/experience/messages` form a connected
+Guidance / Conversation service. Guidance starts with the assigned in-gym
+coach Ravi, the member's own dated `coachReview` note, and one state-aware
+next action. Pending session feedback or requests are separate from that
+existing note; neither creates a reply or updates a prescription. Missing,
+invalid or future-dated notes are not presented as a current recommendation.
+No-plan, active-session and rest-day states retain their appropriate actions.
+The member's goal, plan reasoning/instructions, workout, goals, planned
+checkpoint and coordinated physio support remain reachable. A planned review
+is not an appointment. Personal assessment fixtures identify Nisha Rao as physio.
+
+Conversation retains the existing shared message model, explicit Send action,
+member-scoped persistent draft and visible storage-error reporting. It adds
+readable day groups, local-time timestamps, empty-thread support, a disabled
+empty send button, and synchronous duplicate-submit protection. Messages are
+never marked delivered/read or given fabricated replies. Local-only storage
+and the absence of a live delivery/notification service are explained in the
+care-team information sheet, not repeated through the personal journey.
+
+The mobile thread scrolls independently above its composer and the persistent
+app navigation. Reading older messages is not interrupted by incoming messages;
+a New messages control returns to the latest. Own sends return to the bottom.
+Composer/viewport size changes keep the latest messages visible when already
+at the bottom. Incoming supported report, joint, exercise and workout URLs
+retain their exact selections through service navigation and contextual return.
+Existing assessment/physio requests and coach workspace replies still use the
+same conversation. Navigating away never sends or discards an unsent draft.
 
 #### Mobile navigation and reference recovery
 
-The four primary sections consistently own secondary routes: measurement and
-assessment pages highlight Progress; exercise references highlight Train;
-messages and nutrition highlight Care. Old `#/experience/more` bookmarks redirect
-to profile/settings. Assessment shortcuts remember supported entry destinations;
-physio shortcuts open the ROM screen directly. Staff assessment resources are
-reachable from the coach Assessments view.
+The five primary sections consistently own secondary routes: measurements and
+analytics highlight Progress; exercise references and workout history highlight
+Train; Nutrition and Assessment have their own tabs, with Physio under the
+Assessment service family. Messages, guidance and account destinations remain
+available without pretending to be one of those tabs. Old `#/experience/more`
+bookmarks redirect to settings. Assessment shortcuts remember supported entry
+destinations; physio shortcuts open the dedicated service. Staff resources are
+reachable from the unchanged coach Assessments view.
+
+Full client intake reuses every actual question in the original eight-section
+form (41 questions; its old comment claimed 43). Member-preferred goals are
+intake requests, not automatic coach-prescription changes. Extended answers and
+notification/visibility preferences persist without replacing saved workouts,
+consent or measured results. Membership uses explicitly authored personal demo
+records, not live billing. Leaderboard preserves the original five example
+positions with an explicit Arjun identity binding, never a rank inferred from
+measurements or assigned to another persona.
+
+My Profile opens with a compact personal overview: the agreed training goal and
+its everyday purpose, saved activity/experience/availability, own review status
+and team links. Overview / My details separates this from the complete intake.
+All eight sections, 41 question keys, date input, free-text answers and additional
+health notes remain available, with friendly activity-first wording and optional
+sport-specific questions. Context codes display as human-readable labels without
+rewriting untouched answers. Explicit blanks still override starting answers.
+View and section are URL-addressable and survive refresh and contextual
+Conversation returns; Settings opens the details editor directly.
+
+Edits autosave a draft and clear the previous self-review date. Review includes
+all eight sections; saving records a dated review **by the member**, not coach
+approval or clearance. A different preferred goal is shown separately as a saved
+preference to discuss, never as a sent request. Opening Conversation does not
+send a message or replace its draft. No profile action changes the agreed goal,
+identity, prescribed program, workout, consent or preferences. Storage failures
+are visible and never reported as persisted success. Device-only storage and
+sensitive-information limitations are explained in the profile information sheet.
+
+The profile visual layer adds original, decorative SVG goal scenes for everyday
+strength, badminton, cricket, supported stair confidence and a controlled return
+to training. They illustrate the established personal journey, not a prescribed
+exercise or a measured ability. An unknown member uses a neutral target instead
+of another member's scene. Icon-led training tiles open the relevant intake
+section; eight visual topic shortcuts preserve access to every question.
+Team initials distinguish Ravi and Nisha without invented photographs or online
+indicators. These visuals add no completion score, progress claim or new data.
+
+Settings & privacy separates Experience / Privacy / Account with URL-addressable
+views, contextual returns and icon-led sections. Guided and Advanced retain their
+actual behavior: measurement drill-downs open Result or Method respectively when
+no detail view was specified; explicit links and selections take priority.
+Photo check-ins hide without deletion, and athletic-age visibility remains
+optional with no invented estimate. Notification, reminder, score-drop and email
+choices preserve their existing keys but are clearly preference-only, with no
+delivery service connected. Research preference is not enrollment, coaching
+consent or authorization to transmit data. No OS permission is requested.
+
+Privacy shows the browser-local data categories, shared-browser limitations and
+the lack of backup, export or account-deletion services. Those information
+actions never submit requests or remove data. Account shows only the selected
+member's identity and a matching session email, plus Profile and Membership.
+Sign-out requires explicit confirmation, explains that records and drafts stay,
+and reports failures rather than navigating as if successful. Preference writes
+retain all other records; persistence failures show an unsaved warning rather
+than success. No reset, payment, legal-compliance or anonymisation guarantee is
+introduced.
+
+Membership & billing separates Membership / Plans / Billing. With explicit
+approval for fictional billing histories, each persona has its own stable
+record: Meera and Dev use monthly Performance, Rohan prepays three months of
+Performance, Arjun uses monthly Elite, and Kavita has three prepaid months of
+Performance ending 19 December 2026. Amounts use the original INR monthly
+prices, multiplied by the months covered with no invented discount. These are
+fixed authored records, never moving dates or automatically renewed periods.
+The saved scenario date determines upcoming, active, ending and expired states.
+Past payments remain individually readable; future payments are not shown paid.
+New joiners and explicitly empty records have no personal membership.
+
+The visual membership card, period timeline, connected service shortcuts, plan
+choices and readable payment sheets replace the generic subscription fixture.
+Ending or expired periods prioritise the next-period conversation before
+routine shortcuts; a prepaid next period is recognised instead of suggesting
+another renewal.
+Views, plan selections and payment records are URL-addressable. Own payment
+identifiers, dates, methods and amounts are visible, with no account credentials
+or tax-invoice claim. Old browser saves without the new optional membership field
+use the same stable authored records; malformed or cross-member records show an
+explicit review error rather than substituting a sample account.
+
+Plan browsing is read-only. Original catalogue prices/features are retained;
+unconnected AI, wearable, video and research concepts are marked. An assessment
+allowance does not book or prescribe tests, and a research badge is not consent.
+An explicit question uses the existing Ravi conversation with duplicate and
+storage-failure handling. It never purchases, renews, cancels, refunds, changes
+training access or authorises payment. Context returns preserve the selected
+Settings, Profile or Membership view. No gateway, recurring charge, real payment
+transaction or official invoice service is introduced.
+
+Leaderboard uses Top five / How it works with a trophy-led snapshot, readable
+rank/initial/score rows, an own-row highlight only for the linked member, and a
+personal goal shortcut. The original five positions, names, program labels,
+scores and point changes are retained. The snapshot is undated and illustrative;
+it has no live scoring formula or validated matched-cohort dataset. No date,
+percentile, sixth place or missing member score is invented. Program labels
+belong to the snapshot, not the current prescription.
+
+Automatic Today recognition is only for an explicitly linked integer position
+1 through 5. All members retain the menu destination, as confirmed in the UI/UX
+direction. Arjun is the existing position-2 example, bound by persona ID and
+matching fixture identity rather than a shared "current user" flag or name
+alone. New-joiner/no-baseline accounts receive no automatic highlight. Everyone
+else can explore the board without being assigned Arjun's rank or being called
+outside the top five when no position is recorded.
+
+How it works explains same-measure, same-setup and relevant-group comparisons;
+original composite tier ranges remain in an optional information sheet, clearly
+separate from strength-index places and personal measurement units. The example
+composite is not assigned to the selected member. Neither workouts, attendance,
+membership price, research choices nor personal profile points recalculate a
+position. Views survive refresh and contextual navigation. Browsing is read-only
+and does not send messages, replace drafts or alter training.
 
 The exercise catalog at `#/experience/training/library` reuses the original
 catalog and its existing external video URLs. Exact exercise-name matches may
@@ -139,6 +554,32 @@ instructions come from the active/historical prescription. Browsing does not
 change logged sets, readiness, the session snapshot or rest deadline. Missing or
 unsupported video links are stated explicitly. These are third-party examples,
 not gym-authored recordings or additional prescribed exercises.
+
+The workout pass places Library in the persistent session header, outside the
+readiness survey. Starting a session opens Warm-up before set logging; recording
+warm-up remains optional. The current exercise opens its own technique/video
+sheet without leaving the logger. Closing the sheet or browser Back restores
+the working set; direct guide URLs close safely within the workout. Warm-up,
+Sets/Finish and rest-edit mode persist in browser state. Older active sessions
+without these optional fields continue in their existing logging view.
+
+Rest records the exercise/set it follows separately from the exercise being
+browsed. The timer retains that origin, previews the actual next unfinished set,
+and does not skip an unrecorded selected set. Editing the resting set returns to
+its original position; saving that correction preserves the existing rest
+deadline or paused duration. The compact logger keeps the primary save/advance action
+outside the independently scrollable logging controls, above bottom navigation.
+Actual fields start visibly blank; Use plan beside the set picker explicitly
+copies the prescription without marking the set done. Set controls retain their
+full touch height even when the logging region needs to scroll.
+
+Coach → Plans → Edit prescription → Exercises supports an optional exact-
+variation YouTube video URL. Supported HTTPS watch/short/shorts/embed/live URL
+forms require a video identifier; channel/homepage links are rejected. Links
+are attributed as coach-attached or catalog references, not verified playback.
+Active/saved prescriptions retain their snapshot, including references. No
+missing videos are fabricated or borrowed from a different exercise variation.
+Coach recording uploads/storage remain outside this frontend-only iteration.
 
 Information icons open keyboard- and touch-operable sheets instead of
 hover-only tooltips. Calculation methods are available in either detail mode.
@@ -187,7 +628,17 @@ navigation/reload preserves the selected exercise/set and exact rest deadline.
 Today has a compact **Your numbers** row for latest weight and calculated BMI,
 with each result's date and change since its preceding recorded date. It opens
 **My measurements**, which defaults to an overview: Body / Performance, then
-Result / History / Method for an individual measure. Body includes weight,
+Result / History / Method for an individual measure. Compact two-column,
+Renpho-inspired measurement tiles replace the spreadsheet-like overview,
+using icons, prominent values, signed up/down changes, comparison dates and
+per-measure information sheets, without enclosing every tile in a box.
+Each tile uses its right side and corners: the reading sits left, the signed
+change and meaning sit right, paired dates sit below, and the goal occupies the
+bottom-right edge. The information control stays independently tappable in the
+top-right corner. Compact tiles wrap units beneath the reading rather than
+stacking all metadata down the left. Short visible dates retain full ISO dates
+in semantic time elements, accessible labels and tooltips; data is unchanged.
+Body includes weight,
 height, BMI and body-fat percentage; performance retains existing goal measures
 and deep links. Overview, chart and dated table use the same underlying records.
 Charts connect known dated observations with correctly spaced dates, not
@@ -204,10 +655,31 @@ No fictional weight-loss trajectory or clinical result is seeded.
 
 BMI is weight (kg) / height (m) squared, calculated only from weight and height
 in the **same entry**. Older height is not silently carried forward. The UI
-does not interpret BMI as body fat, assign a diagnostic category, color a
-change as good/bad or generate coaching advice. Missing values/dates and
+does not interpret BMI as body fat, assign a diagnostic category or generate
+coaching advice. Missing values/dates and
 insufficient trend history are explicit. Input bounds are prototype entry
 guards, not medical reference ranges.
+
+Goal-aware change cues distinguish numerical direction from desired direction.
+Green means closer to the current planned goal; red means further away.
+No goal, no comparison, rounded zero change, equal goal distance and movement
+that remains within the goal are neutral, with textual explanations as well
+as arrows so colour is never the sole signal. Performance measures use their
+existing explicit higher/lower-is-better planned targets as minimum/maximum
+goals. Overview tiles use the preceding dated observation (a dated baseline
+when no intervening checkpoint exists); the detailed performance result
+continues to label its baseline comparison explicitly.
+
+The coach sets optional body goals under Assessments / Body measurements /
+Goals: an explicit minimum, maximum or range and a required context note.
+Weight, BMI and body-fat goals are supported; height remains contextual.
+No goal is seeded and no clinical range is inferred. Goals are stored
+separately from measurements; clearing or changing one never rewrites results,
+workouts or performance evidence. Current goals are used for retrospective
+comparisons too, explicitly disclosed in information sheets. Tiles, detail,
+history, coach review and the Today summary share the same change logic.
+Raw chart points stay neutral to avoid implying every red brand-coloured dot
+is a negative change. Body goals are optional in version-1 saves.
 
 The legacy audit found height 178 cm and weight 74.2 kg in the original Arjun
 profile, but no measurement date and no dated weight/BMI history. Its body-fat
@@ -220,8 +692,9 @@ or injury predictions. The preserved composite history is not relabeled as
 body-measurement history. Original radar/score explanations, goals/load charts
 and full coaching questionnaire remain reachable as explicitly older shared
 sample views, with a banner link back to Data & science. Account/billing and
-their placeholder boundaries remain unchanged. The separate Lavanya assessment
-and full print report, studies, videos and nutrition planner are retained.
+their placeholder boundaries remain unchanged. Personal detailed assessments
+and full print reports, studies, videos and nutrition planner are retained;
+Lavanya's original assessment data remains on legacy/staff surfaces only.
 
 Twitch Performance currently operates with PowerBI dashboards fed by manually entered data per member. This process is slow, error-prone, non-scalable, and disconnected from the actual training loop.
 

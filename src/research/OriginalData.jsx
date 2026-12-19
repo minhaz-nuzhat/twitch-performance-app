@@ -1,12 +1,14 @@
-import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { mockClientProfile, mockPerformanceScore } from '../data/mockData'
 import { calculateBmi, formatBodyValue } from './bodyMeasurements'
 import { dataSciencePath } from './navigation'
 import MeasurementTrend from './MeasurementTrend'
+import ClientBackLink from './ClientBackLink'
 
 export default function OriginalData() {
+  const location = useLocation()
   const [params, setParams] = useSearchParams()
+  const select = next => setParams(next, { state: location.state })
   const view = ['body', 'dimensions', 'history'].includes(params.get('view')) ? params.get('view') : 'body'
   const showTable = params.get('display') === 'table'
   const weight = Number(mockClientProfile.weight)
@@ -17,9 +19,9 @@ export default function OriginalData() {
     ['Body fat', mockClientProfile.bodyFat.trim() ? Number(mockClientProfile.bodyFat) : null, '%'],
   ]
   return <div className="rp-page rp-stack rp-task-page">
-    <header><Link className="rp-link text-sm" to={dataSciencePath}><ArrowLeft size={17} /> Data & science</Link><h1>Original data</h1></header>
+    <header><ClientBackLink fallback={dataSciencePath} /><h1>Original data</h1></header>
     <p className="rp-muted text-sm">Original frontend samples, not the selected member's records.</p>
-    <nav className="rp-choice-row" aria-label="Original data views">{[['body', 'Body'], ['dimensions', 'Dimensions'], ['history', 'Score history']].map(([id, label]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => setParams({ view: id })}>{label}</button>)}</nav>
+    <nav className="rp-choice-row" aria-label="Original data views">{[['body', 'Body'], ['dimensions', 'Dimensions'], ['history', 'Score history']].map(([id, label]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => select({ view: id })}>{label}</button>)}</nav>
     {view === 'body' && <section className="rp-stack">
       <h2>{mockClientProfile.name} · original profile</h2>
       <dl className="rp-body-latest">{profileRows.map(([label, value, unit]) => <div key={label}><dt>{label}</dt><dd>{formatBodyValue(value)}{Number.isFinite(value) ? ` ${unit}` : ''}</dd></div>)}</dl>
@@ -34,7 +36,7 @@ export default function OriginalData() {
     {view === 'history' && <section className="rp-stack">
       <h2>Composite score history</h2>
       <p className="rp-muted text-xs">Original illustrative index, not weight or BMI history. No validated composite formula is supplied.</p>
-      <nav className="rp-choice-row" aria-label="Score history display">{[['chart', 'Chart'], ['table', 'Table']].map(([id, label]) => <button key={id} type="button" aria-pressed={showTable === (id === 'table')} onClick={() => setParams({ view: 'history', display: id })}>{label}</button>)}</nav>
+      <nav className="rp-choice-row" aria-label="Score history display">{[['chart', 'Chart'], ['table', 'Table']].map(([id, label]) => <button key={id} type="button" aria-pressed={showTable === (id === 'table')} onClick={() => select({ view: 'history', display: id })}>{label}</button>)}</nav>
       {!showTable ? <MeasurementTrend points={mockPerformanceScore.history.map(entry => ({ date: entry.date, value: entry.composite }))} label="Prototype composite score" unit="points" /> :
         <div className="rp-table-scroll rp-measurement-history" tabIndex={0} role="region" aria-label="Original composite history"><table><caption className="sr-only">Original dated composite scores</caption><thead><tr><th>Date</th><th>Prototype index /100</th></tr></thead><tbody>{mockPerformanceScore.history.map(entry => <tr key={entry.date}><td>{entry.date}</td><td>{entry.composite}</td></tr>)}</tbody></table></div>}
     </section>}

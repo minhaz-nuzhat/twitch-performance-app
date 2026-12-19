@@ -5,25 +5,28 @@ import { scientificReferences } from '../data/scientificReferences'
 import StudyReferences from '../components/ui/StudyReferences'
 import { scienceGroups } from './mobileTasks'
 import { dataSciencePath } from './navigation'
+import ClientBackLink from './ClientBackLink'
 
 export default function Studies() {
-  const coach = useLocation().pathname.startsWith('/coach')
+  const location = useLocation()
+  const coach = location.pathname.startsWith('/coach')
   const [params, setParams] = useSearchParams()
   const selected = scienceMethods.find(item => item.id === params.get('method'))
   const group = scienceGroups.find(item => selected ? item.methods.includes(selected.id) : item.id === params.get('group'))
   const papers = params.get('view') === 'papers'
   const methods = group ? scienceMethods.filter(item => group.methods.includes(item.id)) : []
   const ids = [...new Set((selected ? [selected] : methods).flatMap(item => item.referenceIds))]
-  const select = (method, showPapers = papers) => setParams({ group: group.id, ...(method ? { method } : {}), ...(showPapers ? { view: 'papers' } : {}) })
+  const update = next => setParams(next, { state: location.state })
+  const select = (method, showPapers = papers) => update({ group: group.id, ...(method ? { method } : {}), ...(showPapers ? { view: 'papers' } : {}) })
   return <div className="rp-page rp-stack rp-task-page">
-    <header className="rp-compact-heading"><div><Link className="rp-link text-sm" to={coach ? '/coach' : dataSciencePath}><ArrowLeft size={17} /> {coach ? 'Coach workspace' : 'Data & science'}</Link><h1>Studies & methods</h1></div><BookOpen size={25} aria-hidden="true" /></header>
+    <header className="rp-compact-heading"><div>{coach ? <Link className="rp-link text-sm" to="/coach"><ArrowLeft size={17} /> Coach workspace</Link> : <ClientBackLink fallback={dataSciencePath} />}<h1>Studies & methods</h1></div><BookOpen size={25} aria-hidden="true" /></header>
     {(params.get('method') && !selected || params.get('group') && !group) && <p role="status" className="rp-error">That topic is not available. Choose a group below.</p>}
     {!group ? <>
       <p className="rp-muted text-sm">{scientificReferences.length} papers and guidelines, grouped by what you want to understand.</p>
-      <div className="rp-topic-grid">{scienceGroups.map(item => <button key={item.id} type="button" className="rp-topic-tile" onClick={() => setParams({ group: item.id, ...(papers ? { view: 'papers' } : {}) })}><BookOpen size={23} aria-hidden="true" /><strong>{item.title}</strong><small>{item.detail}</small><ArrowRight size={16} aria-hidden="true" /></button>)}</div>
+      <div className="rp-topic-grid">{scienceGroups.map(item => <button key={item.id} type="button" className="rp-topic-tile" onClick={() => update({ group: item.id, ...(papers ? { view: 'papers' } : {}) })}><BookOpen size={23} aria-hidden="true" /><strong>{item.title}</strong><small>{item.detail}</small><ArrowRight size={16} aria-hidden="true" /></button>)}</div>
       <p className="rp-muted text-xs">A curated starting library, not a systematic review. Papers support specific methods, not every sample target or score.</p>
     </> : <>
-      <button type="button" className="rp-link text-sm" onClick={() => setParams(papers ? { view: 'papers' } : {})}><ArrowLeft size={16} /> All topics</button>
+      <button type="button" className="rp-link text-sm" onClick={() => update(papers ? { view: 'papers' } : {})}><ArrowLeft size={16} /> All topics</button>
       <h2>{group.title}</h2>
       <nav className="rp-choice-row" aria-label="Science library view"><button type="button" aria-pressed={!papers} onClick={() => select(selected?.id, false)}>Methods</button><button type="button" aria-pressed={papers} onClick={() => select(selected?.id, true)}>Papers ({ids.length})</button></nav>
       <label className="rp-field">Method<select className="rp-input" value={selected?.id || ''} onChange={event => select(event.target.value)}><option value="">All methods in this group</option>{methods.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>

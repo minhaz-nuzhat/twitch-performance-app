@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
 
-export function DetailSheet({ open, onClose, title, children }) {
+export function DetailSheet({ open, onClose, title, children, placement = 'bottom' }) {
   const dialog = useRef(null)
   const titleId = useId()
   useEffect(() => {
@@ -11,7 +11,7 @@ export function DetailSheet({ open, onClose, title, children }) {
     return () => { if (element.open) element.close() }
   }, [open])
   return (
-    <dialog ref={dialog} className="rp-sheet" aria-labelledby={titleId}
+    <dialog ref={dialog} className={`rp-sheet${placement === 'side' ? ' is-side' : ''}`} aria-labelledby={titleId}
       onCancel={event => { event.preventDefault(); onClose() }}
       onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) onClose() }}>
       <div className="rp-sheet-panel">

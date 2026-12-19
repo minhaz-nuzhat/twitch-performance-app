@@ -1,74 +1,118 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Info, Ruler, Settings } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowDown, ArrowLeft, ArrowRight, Clock3, Info, Ruler, Send, Settings } from 'lucide-react'
 import { useResearch } from './ResearchContext'
 import { DetailSheet } from './Visuals'
-import NutritionPlan from '../pages/NutritionPlan'
-import './nutrition.css'
+import { messagesPath } from './navigation'
+import { readMessageDraft, saveMessageDraft } from './clientDrafts'
+import CoachingNavigation from './CoachingNavigation'
+import { coachingJourney, coachingReturn, conversationGroups, conversationTime, guidancePath } from './coachingJourney'
 
 export function CoachMessages() {
-  const { member, dispatch, storageError } = useResearch()
-  const [text, setText] = useState('')
+  const { member, dispatch, storageError, today } = useResearch()
+  return member ? <MemberMessages key={member.id} member={member} dispatch={dispatch} storageError={storageError} today={today} /> : null
+}
+
+function MemberMessages({ member, dispatch, storageError, today }) {
+  const location = useLocation()
+  const { path: returnTo, label: returnLabel } = coachingReturn(location.state?.returnTo)
+  const journey = coachingJourney(member, today)
+  const groups = conversationGroups(member.messages, today)
+  const [initial] = useState(() => {
+    try { return { text: readMessageDraft(localStorage, member.id), warning: '' } }
+    catch (failure) { return { text: '', warning: `Your message draft could not be restored. ${failure.message}` } }
+  })
+  const [text, setText] = useState(initial.text)
+  const [draftWarning, setDraftWarning] = useState(initial.warning)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
   const [about, setAbout] = useState(false)
+  const [unseen, setUnseen] = useState(false)
   const conversation = useRef(null)
-  useEffect(() => { if (conversation.current) conversation.current.scrollTop = conversation.current.scrollHeight }, [member.messages.length])
+  const composer = useRef(null)
+  const atLatest = useRef(true)
+  const lastLogHeight = useRef(null)
+  const forceLatest = useRef(false)
+  const lastSubmittedText = useRef(null)
+  function showLatest() {
+    if (conversation.current) conversation.current.scrollTop = conversation.current.scrollHeight
+    atLatest.current = true
+    setUnseen(false)
+  }
+  useEffect(() => {
+    if (atLatest.current || forceLatest.current) showLatest()
+    else setUnseen(true)
+    forceLatest.current = false
+  }, [member.messages.length])
+  useEffect(() => {
+    const log = conversation.current
+    lastLogHeight.current = log.clientHeight
+    const observer = new ResizeObserver(() => {
+      lastLogHeight.current = log.clientHeight
+      if (atLatest.current) log.scrollTop = log.scrollHeight
+    })
+    observer.observe(log)
+    return () => observer.disconnect()
+  }, [])
   const send = (event) => {
     event.preventDefault()
+    if (lastSubmittedText.current === text) return
     setError('')
+    lastSubmittedText.current = text
     try {
+      forceLatest.current = true
       dispatch({ type: 'SEND_MESSAGE', memberId: member.id, sender: 'member', text })
       setText('')
-      setStatus('Message saved. Awaiting coach review.')
-    } catch (failure) { setError(failure.message) }
+      setStatus('Message saved. Awaiting Ravi’s review.')
+      composer.current?.focus({ preventScroll: true })
+      try { saveMessageDraft(localStorage, member.id, ''); setDraftWarning('') }
+      catch (failure) { setDraftWarning(`Your message was recorded, but its unsent draft could not be cleared. ${failure.message}`) }
+    } catch (failure) {
+      lastSubmittedText.current = null
+      forceLatest.current = false
+      setError(failure.message)
+    }
   }
   return (
-    <div className="rp-page rp-chat">
-      <Link className="rp-link" to="/experience/care"><ArrowLeft size={17} /> Back to Care</Link>
-      <header className="rp-compact-heading"><div><h1>Coach Ravi</h1><p className="rp-muted text-xs">Your training coach · {member.reviewRequested || member.workout.feedback.status === 'pending' ? 'Review pending' : 'No pending review'}</p></div><button type="button" className="rp-icon-button" aria-label="About your care team" onClick={() => setAbout(true)}><Info size={20} /></button></header>
-      <section ref={conversation} aria-label="Conversation with Coach Ravi" className="rp-chat-log" role="log" aria-live="polite">
-        {member.messages.map((message) => <article key={message.id} className={`rp-message ${message.sender === 'member' ? 'mine' : ''}`}><p className="text-xs font-bold mb-2">{message.sender === 'coach' ? 'Coach Ravi' : 'You'}</p><p>{message.text}</p><p className="rp-muted text-xs mt-2">{new Date(message.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p></article>)}
+    <div className="rp-page rp-chat cg-conversation">
+      <Link className="rp-link cg-return" to={returnTo} state={{ ...location.state?.returnState, restoreScroll: true }}><ArrowLeft size={17} />Back to {returnLabel}</Link>
+      <header className="rp-compact-heading"><div className="cg-coach"><span className="cg-avatar" aria-hidden="true">R</span><div><h1>Coach Ravi</h1><p>{member.name.split(' ')[0]}’s in-gym training coach</p></div></div><button type="button" className="rp-icon-button" aria-label="About your care team" onClick={() => setAbout(true)}><Info size={20} /></button></header>
+      <CoachingNavigation view={messagesPath} returnTo={returnTo} />
+      {journey.pending && <div className="cg-review-state"><Clock3 size={16} aria-hidden="true" /><div><strong>Awaiting Ravi’s review</strong><p>{journey.feedbackPending ? 'Your session feedback is in this conversation.' : 'Your latest request is awaiting review.'}</p></div></div>}
+      <section ref={conversation} aria-label="Conversation with Coach Ravi" className="rp-chat-log" role="log" aria-live="polite" aria-relevant="additions text" onScroll={() => {
+        const log = conversation.current
+        // A viewport resize can fire scroll before ResizeObserver restores the anchor.
+        if (lastLogHeight.current !== null && log.clientHeight !== lastLogHeight.current) return
+        atLatest.current = log.scrollHeight - log.clientHeight - log.scrollTop < 40
+        if (atLatest.current) setUnseen(false)
+      }}>
+        {groups.length ? groups.map(group => <div className="cg-message-group" key={group.key} role="group" aria-label={group.label}><p className="cg-message-date">{group.label}</p>{group.messages.map(message => <article key={message.id} className={`rp-message ${message.sender === 'member' ? 'mine' : ''}`}><p className="cg-message-sender">{message.sender === 'coach' ? 'Coach Ravi' : 'You'}</p><p>{message.text}</p><time className="cg-message-time" dateTime={conversationTime(message.at) === 'Time unavailable' ? undefined : message.at}>{conversationTime(message.at)}</time></article>)}</div>) : <div className="rp-stack"><h2>Start a conversation</h2><p className="rp-muted text-sm">Ask Ravi about your plan, a movement or how your session felt.</p></div>}
       </section>
-      {error && <p role="alert" className="rp-error">{error}</p>}
-      {status && <p role="status" className="rp-muted text-xs">{storageError ? 'This tab only; may be lost on refresh.' : status}</p>}
-      <form className="rp-chat-compose" onSubmit={send}>
-        <label className="rp-field"><span className="sr-only">Message your coach</span><textarea rows={2} value={text} onChange={(event) => setText(event.target.value)} className="rp-input" placeholder="Message Ravi…" maxLength={2000} /></label>
-        <button type="submit" className="rp-button !px-3" aria-label="Send message"><ArrowRight size={20} /></button>
-      </form>
-      <DetailSheet open={about} onClose={() => setAbout(false)} title="Your care team"><h3>Coach Ravi</h3><p>Training plans, technique and session feedback. A response appears only when a researcher uses the coach workspace; this is not live messaging.</p><h3>Gym physio</h3><p>Movement evaluation and detailed assessment interpretation, coordinated with your coach.</p><Link className="rp-button" to="/experience/assessment" onClick={() => setAbout(false)}><Ruler size={18} /> Full assessment example</Link><p>For urgent symptoms, seek appropriate professional help rather than waiting for a message.</p></DetailSheet>
+      {unseen && <button className="cg-latest" type="button" onClick={showLatest}>New messages<ArrowDown size={14} className="inline ml-1" /></button>}
+      <div className="cg-compose-wrap">
+        {error && <p role="alert" className="rp-error">{error}</p>}
+        {draftWarning && <p role="alert" className="rp-error">{draftWarning}</p>}
+        {status && <p role="status" className="rp-muted">{storageError ? 'This message is only in this tab and may be lost on refresh.' : status}</p>}
+        <form className="rp-chat-compose" onSubmit={send}>
+          <label className="rp-field"><span className="sr-only">Message your coach</span><textarea ref={composer} rows={2} value={text} onChange={event => {
+            const next = event.target.value
+            lastSubmittedText.current = null
+            setText(next)
+            setStatus('')
+            setError('')
+            try { saveMessageDraft(localStorage, member.id, next); setDraftWarning('') }
+            catch (failure) { setDraftWarning(`This draft is only in this tab and may be lost on refresh. ${failure.message}`) }
+          }} className="rp-input" placeholder="Ask Ravi about your training…" maxLength={2000} aria-describedby="cg-compose-hint" /></label>
+          <button type="submit" className="rp-button cg-send" aria-label="Send message" disabled={!text.trim()}><Send size={19} /></button>
+        </form>
+        <p id="cg-compose-hint" className="cg-compose-hint"><span>Only sent when you tap Send</span>{text.length >= 1800 && <span>{text.length}/2,000</span>}</p>
+      </div>
+      <DetailSheet open={about} onClose={() => setAbout(false)} title="Your care team"><h3>Coach Ravi</h3><p>Your in-gym coach supports your training plan, technique and session feedback. A saved message waits for his review; it does not automatically change your plan.</p><h3>Movement support</h3><p>Your physio evaluates movement and interprets assessment findings, working with Ravi.</p><Link className="rp-secondary" to="/experience/physio" state={{ returnTo: messagesPath }} onClick={() => setAbout(false)}><Ruler size={18} />Physio & movement</Link><Link className="rp-link" to={guidancePath} state={{ returnTo }} onClick={() => setAbout(false)}>Coach guidance</Link><h3>Saved on this device</h3><p>Conversations and drafts stay in this browser. No live message-delivery or notification service is connected.</p><p>For urgent concerns, seek appropriate professional help rather than waiting for a message.</p></DetailSheet>
     </div>
   )
 }
 
-export function Nutrition() {
-  const { member } = useResearch()
-  const [view, setView] = useState('meals')
-  const [preference, setPreference] = useState('all')
-  const [mealIndex, setMealIndex] = useState(0)
-  useEffect(() => { setMealIndex(0); setPreference('all'); setView('meals') }, [member.id])
-  useEffect(() => { const main = document.getElementById('research-content'); if (main) main.scrollTop = 0 }, [view])
-  const meal = member.nutrition.meals[Math.min(mealIndex, member.nutrition.meals.length - 1)]
-  return (
-    <div className="rp-page rp-stack rp-nutrition">
-      <header className="rp-compact-heading"><div className="rp-row"><Link className="rp-icon-button" aria-label="Back to Care" to="/experience/care"><ArrowLeft size={20} /></Link><h1>Nutrition</h1></div><button type="button" className="rp-icon-button" aria-label="Open nutrition guidance" onClick={() => setView('guidance')}><Info size={20} /></button></header>
-      <nav className="rp-choice-row rp-nutrition-views" aria-label="Nutrition views">{[['meals', 'Meal ideas'], ['plan', 'Plan example'], ['guidance', 'Guidance']].map(([id, label]) => <button key={id} type="button" aria-pressed={view === id} aria-controls="nutrition-view" onClick={() => setView(id)}>{label}</button>)}</nav>
-      {view === 'guidance' && <section className="rp-card rp-stack !gap-2" aria-label={`${member.name}'s nutrition note`}><p className="rp-muted text-xs">Connected note · {member.name}</p><h2>{member.nutrition.title}</h2><p>{member.nutrition.note}</p></section>}
-      <div id="nutrition-view" className="rp-stack">
-      {view === 'meals' && <>
-      <div><h2>Meal ideas</h2><p className="rp-muted text-sm">Browse one sample meal at a time. These ideas are not a portion prescription.</p></div>
-      <nav className="rp-choice-row" aria-label="Choose a meal">{member.nutrition.meals.map((item, index) => <button key={item.name} type="button" aria-pressed={mealIndex === index} onClick={() => setMealIndex(index)}>{item.name === 'Around training' ? 'Training' : item.name}</button>)}</nav>
-      <div className="rp-meal-art" aria-hidden="true"><svg width="170" height="140" viewBox="0 0 170 140"><ellipse cx="85" cy="85" rx="66" ry="25" fill="#394e43" stroke="#9bc6a8" strokeWidth="3" /><path d="M20 85Q25 130 85 131Q145 130 150 85" fill="#243b31" stroke="#9bc6a8" strokeWidth="3" /><path d="M56 77Q35 41 70 35Q83 56 56 77M93 71Q87 28 120 33Q125 57 93 71" fill="#91b883" /><circle cx="80" cy="83" r="13" fill="#e1ba7d" /><circle cx="112" cy="90" r="11" fill="#c58e76" /></svg></div>
-      {meal && <section className="rp-stack !gap-2"><h3>{meal.name}</h3><p className="rp-muted text-xs">{meal.time}</p><p className="text-lg">{preference === 'vegetarian' ? meal.items.replace('dal or chicken', 'dal or paneer').replace('paneer or fish', 'paneer or chickpeas') : meal.items}</p><p className="rp-muted text-sm">{meal.why}</p></section>}
-      <label className="rp-field">Browse meal ideas<select className="rp-input" value={preference} onChange={(event) => setPreference(event.target.value)}><option value="all">All examples</option><option value="vegetarian">Vegetarian examples</option></select></label>
-      <button type="button" className="rp-secondary" onClick={() => setView('guidance')}>Why this helps <ArrowRight size={17} /></button>
-      </>}
-      {view === 'guidance' && <section className="rp-stack !gap-3"><details><summary>Scope & specialist needs</summary><p>Meal ideas and the separate plan example are illustrative, not a medical diet or personal prescription. Discuss allergies, specialist needs, hydration and preferences with a qualified professional.</p></details><Link className="rp-button" to="/experience/coach">Discuss with my coach</Link></section>}
-      {view !== 'meals' && <NutritionPlan illustrative compact view={view} />}
-      </div>
-    </div>
-  )
-}
+export { default as Nutrition } from './NutritionProduct.jsx'
 
 export function Account() {
   const { member, dispatch, storageError } = useResearch()

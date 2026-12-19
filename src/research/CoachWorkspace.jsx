@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { rirLabel, supportsRir } from './mobileTasks';
 import MeasurementResult from './MeasurementResult';
 import BodyMeasurementForm from './BodyMeasurementForm';
+import { referenceVideo } from './exerciseReferences';
 
 const VIEWS = ['Review', 'Plans', 'Nutrition', 'Assessments', 'Messages', 'Profile'];
 const controlClass = 'rp-input min-h-11 w-full text-sm';
@@ -112,7 +113,11 @@ function PlanEditor({ member, act }) {
         setError(`${exercise.name}: enter a load from 0 to 500 kg. Use 0 for bodyweight.`);
         return;
       }
-      exercises.push({ ...exercise, sets, reps, load });
+      if (referenceVideo(exercise.videoUrl).status === 'unsupported') {
+        setError(`${exercise.name}: enter a supported HTTPS YouTube video URL, or leave it empty.`);
+        return;
+      }
+      exercises.push({ ...exercise, sets, reps, load, videoUrl: exercise.videoUrl?.trim() || '' });
     }
     const saved = act(
       { type: 'UPDATE_PLAN', memberId: member.id, patch: { ...draft, name: draft.name.trim(), sessionName: draft.sessionName.trim(), duration, coachNote: draft.coachNote.trim(), exercises } },
@@ -177,6 +182,8 @@ function PlanEditor({ member, act }) {
                 <label className="rp-field">Reps<input className={controlClass} type="number" min="1" max="100" step="1" value={exercise.reps ?? ''} onChange={(event) => changeExercise(index, 'reps', event.target.value)} /></label>
                 <label className="rp-field">Load (kg; 0 = bodyweight)<input className={controlClass} type="number" min="0" max="500" step="any" value={exercise.load ?? ''} onChange={(event) => changeExercise(index, 'load', event.target.value)} /></label>
               </div>
+              <label className="rp-field">YouTube demo link · optional<input className={controlClass} type="url" value={exercise.videoUrl || ''} placeholder="https://www.youtube.com/watch?v=..." onChange={(event) => changeExercise(index, 'videoUrl', event.target.value)} /></label>
+              <p className="rp-muted text-xs">Attach a video for this exact setup and variation. This is an external reference, not a coach-video upload. Blank uses an exact catalog match when available. Active and saved sessions retain their original reference.</p>
             </fieldset>
           ))}
           </>}

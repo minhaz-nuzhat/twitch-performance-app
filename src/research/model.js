@@ -1,6 +1,11 @@
 import { demoPersonas } from '../data/demoPersonas.js'
 import { rirOptions, supportsRir } from './mobileTasks.js'
-import { normalizeBodyValues, validBodyRecord, validMeasurementDate } from './bodyMeasurements.js'
+import { validSetPosition, workoutPanels } from './workoutFlow.js'
+import { referenceVideo } from './exerciseReferences.js'
+import { goalBodyMetrics, normalizeBodyGoal, normalizeBodyValues, validBodyGoal, validBodyRecord, validMeasurementDate } from './bodyMeasurements.js'
+import { isTrainingScheduledToday, trainingSchedule, validTrainingSchedule, validWorkoutHistory, workoutRecord, workoutRecords, isSavedWorkout } from './trainingProduct.js'
+import { createNutrition } from './nutritionJourney.js'
+import { createMembership } from './membershipJourney.js'
 
 export const RESEARCH_STORAGE_KEY = 'tp_research_prototype_v1'
 export const SCENARIOS = [
@@ -144,7 +149,7 @@ export function createMember(personaId, today = localDate()) {
     nextCheckpoint: offsetDate(today, personaId === 'competitive' ? 7 : 14),
     nextSession: offsetDate(today, 2), completedSessions: personaId === 'returning' ? 3 : 8,
     plannedSessions: personaId === 'returning' ? 4 : 9,
-    program, evidence, bodyMeasurements: [],
+    program, evidence, bodyMeasurements: [], bodyGoals: {},
     preferences: { insightMode: persona.insightMode, researchConsent: false, photoCheckIns: false },
     onboarding: { step: 0, goal: data.goal, sport: persona.sport, context: persona.athleteContext, schedule: '2-3 days a week', experience: persona.trainingAge, healthNotes: '', coachingConsent: false, researchConsent: false, photoCheckIns: false, insightMode: persona.insightMode, completed: true },
     coachReview: { note: data.note, at: `${offsetDate(today, -1)}T10:00:00` },
@@ -160,26 +165,17 @@ export function createMember(personaId, today = localDate()) {
     ],
     assessmentHistory: evidence.map((item) => ({ id: `${item.id}-initial`, evidenceId: item.id, label: item.label, value: item.current, unit: item.unit, date: item.date, note: 'Latest coach-recorded checkpoint.' })),
     photos: [],
-    nutrition: {
-      title: 'Fuel your training, practically',
-      note: personaId === 'competitive' ? 'Keep familiar meals around training and competition. Discuss changes with your coach or qualified nutrition professional.' : 'Use regular meals that fit your preferences. These are sample meal ideas, not a medical or individualized dietary prescription.',
-      meals: [
-        { name: 'Breakfast', time: 'Before your morning routine', items: 'Idli with sambar and curd, or oats with milk and fruit', why: 'A practical start with carbohydrate and a protein-containing food.' },
-        { name: 'Lunch', time: 'Your usual lunch break', items: 'Rice or roti, dal or chicken, vegetables, and curd', why: 'A familiar balanced meal you can adapt to your home kitchen.' },
-        { name: 'Around training', time: 'If you are hungry before or after the gym', items: 'Banana and curd, or a paneer sandwich', why: 'Choose a familiar snack that sits comfortably; supplements are not required.' },
-        { name: 'Dinner', time: 'Your usual evening meal', items: 'Roti, paneer or fish, dal, and vegetables', why: 'Keep meals consistent rather than compensating for a single workout.' },
-      ],
-    },
+    nutrition: createNutrition(personaId), membership: createMembership(personaId),
     workout: emptyWorkout(program),
   }
 }
 
 export function emptyWorkout(program) {
   return {
-    status: 'not-started', readiness: null, currentExercise: 0, restUntil: null,
+    status: 'not-started', readiness: null, currentExercise: 0, restUntil: null, restOrigin: null,
     warmupDone: false, cooldownDone: false, finishedAt: null,
     snapshot: null,
-    draft: { readiness: {}, effort: '', note: '', discomfort: false, pausedRest: null },
+    draft: { readiness: {}, effort: '', note: '', discomfort: false, pausedRest: null, panel: 'prepare', editingRest: false },
     logs: Object.fromEntries(program.exercises.map((item) => [item.id, Array.from({ length: item.sets }, () => ({ reps: '', load: '', done: false, skipped: false }))])),
     feedback: { effort: '', note: '', discomfort: false, status: 'not-shared' },
   }
@@ -194,6 +190,7 @@ export function applyScenario(member, scenario, today) {
   const next = structuredClone(member)
   next.scenario = scenario
   if (scenario === 'new') {
+    next.membership = null
     next.hasPlan = false
     next.hasBaseline = false
     next.completedSessions = 0
@@ -206,6 +203,7 @@ export function applyScenario(member, scenario, today) {
     next.messages = [{ id: `${next.id}-welcome`, sender: 'coach', text: next.coachReview.note, at: next.coachReview.at }]
     next.assessmentHistory = []
     next.bodyMeasurements = []
+    next.bodyGoals = {}
     next.evidence = next.evidence.map((item) => ({ ...item, recorded: false }))
     next.milestones = next.milestones.map((item) => ({ ...item, complete: false }))
   }
@@ -241,6 +239,20 @@ function validNumber(value, min, max) {
   return value !== '' && value !== null && Number.isFinite(Number(value)) && Number(value) >= min && Number(value) <= max
 }
 
+function validStringMap(value) {
+  return value && typeof value === 'object' && !Array.isArray(value) &&
+    Object.entries(value).every(([key, entry]) => key.length > 0 && key.length <= 100 && typeof entry === 'string' && entry.length <= 2000)
+}
+
+function validatePhoto(photo, today, requireMetadata = false) {
+  if (!photo || typeof photo.dataUrl !== 'string' || !photo.dataUrl.startsWith('data:image/') || photo.dataUrl.length > 1400000 ||
+    (requireMetadata && !/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*$/.test(photo.dataUrl))) throw new Error('Choose an image smaller than 1 MB.')
+  requireText(photo.id, 'Image ID')
+  requireText(photo.caption, 'Image caption')
+  if ((requireMetadata || photo.checkInDate !== undefined) && (!validMeasurementDate(photo.checkInDate) || photo.checkInDate > today)) throw new Error('Choose a real check-in date on or before today.')
+  if ((requireMetadata || photo.pose !== undefined) && !['front', 'side', 'back'].includes(photo.pose)) throw new Error('Choose front, side or back for each image pose.')
+}
+
 export function researchReducer(state, action) {
   if (action.type === 'RESET_ALL') return createResearchState(action.today || localDate())
   if (action.type === 'RESET_MEMBER') {
@@ -253,6 +265,7 @@ export function researchReducer(state, action) {
   const at = action.at || new Date().toISOString()
   switch (action.type) {
     case 'SET_ONBOARDING':
+      if (action.patch?.fullProfile !== undefined && !validStringMap(action.patch.fullProfile)) throw new Error('Profile answers must be a string map.')
       member.onboarding = { ...member.onboarding, ...action.patch }
       break
     case 'COMPLETE_ONBOARDING':
@@ -261,7 +274,7 @@ export function researchReducer(state, action) {
       member.goalWhy = 'Your coach will discuss how to turn this goal into a practical plan at the gym.'
       member.sport = requireText(member.onboarding.sport, 'Your activity')
       member.onboarding.completed = true
-      member.preferences = { insightMode: member.onboarding.insightMode, photoCheckIns: member.onboarding.photoCheckIns, researchConsent: member.onboarding.researchConsent }
+      member.preferences = { ...member.preferences, insightMode: member.onboarding.insightMode, photoCheckIns: member.onboarding.photoCheckIns, researchConsent: member.onboarding.researchConsent }
       member.reviewRequested = true
       break
     case 'SET_PREFERENCES':
@@ -269,13 +282,50 @@ export function researchReducer(state, action) {
       member.preferences = { ...member.preferences, ...action.patch }
       break
     case 'START_WORKOUT':
-      if (!member.hasPlan || member.restDay) throw new Error('No training session is prescribed for today.')
+      if (!isTrainingScheduledToday(member, state.today)) throw new Error('No training session is prescribed for today.')
       if (member.workout.status !== 'not-started') throw new Error('This session has already been started.')
+      if (action.date !== undefined && action.date !== state.today) throw new Error('Only today’s workout can be logged; calendar placement does not start a future workout.')
       if (!['sleep', 'energy', 'mood', 'stress', 'soreness'].every((key) => Number.isInteger(action.readiness?.[key]) && action.readiness[key] >= 1 && action.readiness[key] <= 5)) throw new Error('Rate all five readiness questions from 1 to 5.')
-      member.workout.readiness = action.readiness
+      member.workout.readiness = structuredClone(action.readiness)
       member.workout.snapshot = structuredClone(member.program)
+      member.workout.id = `workout-${member.id}-${state.today}-${(member.workoutHistory || []).length}`
+      member.workout.date = state.today
       member.workout.status = 'active'
+      member.workout.draft = { ...member.workout.draft, panel: 'prepare', editingRest: false }
       break
+    case 'NEW_WORKOUT': {
+      if (!isSavedWorkout(member.workout)) throw new Error('Finish the current workout before preparing another.')
+      if (!isTrainingScheduledToday(member, state.today)) throw new Error('No training session is prescribed for today.')
+      if (action.date !== undefined && action.date !== state.today) throw new Error('Only today’s workout can be logged.')
+      const records = workoutRecords(member, state.today)
+      if (records.some(record => record.date === state.today)) throw new Error('A workout is already saved for today. Review it instead of recording duplicate attendance.')
+      member.workoutHistory = structuredClone(records)
+      member.workout = emptyWorkout(member.program)
+      break
+    }
+    case 'PLACE_TRAINING':
+    case 'MOVE_TRAINING':
+    case 'REMOVE_TRAINING': {
+      if (!member.hasPlan) throw new Error('A prescribed plan is required before calendar placement.')
+      const schedule = structuredClone(trainingSchedule(member, state.today))
+      const entry = schedule.find(item => item.id === action.scheduleId)
+      if (action.type !== 'PLACE_TRAINING' && !entry) throw new Error('Choose an existing calendar workout.')
+      if (entry && entry.date < state.today) throw new Error('Past calendar entries cannot be changed.')
+      if (entry && entry.date === (member.workout.date || member.workout.finishedAt?.slice(0, 10) || state.today) && member.workout.status !== 'not-started') throw new Error('A started or saved workout cannot be moved or removed.')
+      if (action.type === 'REMOVE_TRAINING') member.trainingSchedule = schedule.filter(item => item.id !== entry.id)
+      else {
+        if (!validMeasurementDate(action.date) || action.date < state.today) throw new Error('Choose a real calendar date on or after today.')
+        if (schedule.some(item => item.date === action.date && item.id !== entry?.id)) throw new Error('A workout is already placed on that date.')
+        if (action.type === 'MOVE_TRAINING') entry.date = action.date
+        else {
+          if (schedule.length >= 366) throw new Error('The local calendar supports up to 366 placements.')
+          schedule.push({ id: `training-${member.id}-${action.date}-${schedule.length}`, date: action.date })
+        }
+        if (!validTrainingSchedule(schedule)) throw new Error('Calendar placements must have unique IDs and dates.')
+        member.trainingSchedule = schedule
+      }
+      break
+    }
     case 'UPDATE_LOG': {
       if (member.workout.status !== 'active') throw new Error('Start the session before logging a set.')
       const log = member.workout.logs[action.exerciseId]?.[action.setIndex]
@@ -292,17 +342,31 @@ export function researchReducer(state, action) {
       member.workout.logs[action.exerciseId][action.setIndex] = next
       break
     }
-    case 'SET_WORKOUT':
-      member.workout = { ...member.workout, ...action.patch }
+    case 'SET_WORKOUT': {
+      if (isSavedWorkout(member.workout) && Object.keys(action.patch).some(key => key !== 'currentExercise')) throw new Error('Saved workouts are read-only. Start a new workout to log new results.')
+      const next = { ...member.workout, ...action.patch }
+      const program = next.snapshot || member.program
+      if (next.restOrigin != null && !validSetPosition(program, next.restOrigin)) throw new Error('Choose a valid exercise and set for rest.')
+      if (next.draft.panel !== undefined && !workoutPanels.includes(next.draft.panel)) throw new Error('Choose Warm-up, Sets or Finish.')
+      if (next.draft.editingRest !== undefined && typeof next.draft.editingRest !== 'boolean') throw new Error('Choose whether to view the timer or edit the resting set.')
+      member.workout = next
       break
+    }
     case 'FINISH_WORKOUT': {
       if (member.workout.status !== 'active') throw new Error('Only an active session can be finished.')
+      if (typeof at !== 'string' || !Number.isFinite(Date.parse(at))) throw new Error('A valid workout saving timestamp is required.')
       const effort = requireText(action.feedback?.effort, 'Session effort')
       const sets = Object.values(member.workout.logs).flat()
       member.workout.status = sets.length > 0 && sets.every((set) => set.done) ? 'completed' : 'partial'
       member.workout.finishedAt = at
       member.workout.restUntil = null
+      member.workout.restOrigin = null
+      member.workout.draft = { ...member.workout.draft, pausedRest: null, editingRest: false }
       member.workout.feedback = { ...action.feedback, effort, status: 'pending' }
+      member.workout.feedback.note = action.feedback.note || ''
+      member.workout.feedback.discomfort = Boolean(action.feedback.discomfort)
+      member.workoutHistory = structuredClone(workoutRecords(member, state.today))
+      if (!validWorkoutHistory(member.workoutHistory)) throw new Error('The workout could not be archived. Check its prescription, readiness and actual entries.')
       if (sets.some((set) => set.done)) member.completedSessions += 1
       member.reviewRequested = true
       member.messages.push({ id: `feedback-${at}`, sender: 'member', text: `Session ${member.workout.status === 'completed' ? 'completed' : 'partially completed'}. Effort: ${effort}.${action.feedback.discomfort ? ' I reported discomfort and would like a coach review.' : ''}${action.feedback.note ? ` ${action.feedback.note}` : ''}`, at })
@@ -318,9 +382,13 @@ export function researchReducer(state, action) {
       break
     case 'REVIEW_MEMBER': {
       const note = requireText(action.note, 'Review note')
+      if (typeof at !== 'string' || !Number.isFinite(Date.parse(at))) throw new Error('A valid coach review timestamp is required.')
       member.coachReview = { note, at }
       member.reviewRequested = false
       if (member.workout.feedback.status === 'pending') member.workout.feedback.status = 'reviewed'
+      const record = workoutRecord(member, state.today)
+      if (record) member.workoutHistory = (member.workoutHistory || []).map(item => item.id === record.id && item.coachReview.status === 'pending'
+        ? { ...item, coachReview: { status: 'reviewed', note, at } } : item)
       member.messages.push({ id: `review-${at}`, sender: 'coach', text: note, at })
       break
     }
@@ -332,6 +400,9 @@ export function researchReducer(state, action) {
       requireText(program.coachNote, 'Reason for this prescription')
       if (!validNumber(program.duration, 5, 180)) throw new Error('Session duration must be from 5 to 180 minutes.')
       if (!program.exercises.length || program.exercises.some((item) => !Number.isInteger(Number(item.sets)) || !validNumber(item.sets, 1, 10) || !Number.isInteger(Number(item.reps)) || !validNumber(item.reps, 1, 100) || !validNumber(item.load, 0, 500))) throw new Error('Use 1-10 whole sets, 1-100 whole repetitions, and a load from 0 to 500 kg.')
+      for (const item of program.exercises) {
+        if (referenceVideo(item.videoUrl).status === 'unsupported') throw new Error(`${item.name}: attach a supported HTTPS YouTube video link, or leave it empty.`)
+      }
       program.duration = Number(program.duration)
       program.exercises = program.exercises.map((item) => ({ ...item, sets: Number(item.sets), reps: Number(item.reps), load: Number(item.load), unit: Number(item.load) === 0 ? 'bodyweight' : 'kg' }))
       member.program = program
@@ -372,6 +443,18 @@ export function researchReducer(state, action) {
       })
       break
     }
+    case 'SET_BODY_GOAL': {
+      if (typeof at !== 'string' || !Number.isFinite(Date.parse(at))) throw new Error('A valid goal timestamp is required.')
+      const bounds = normalizeBodyGoal(action.metricId, action.goal || {})
+      const note = requireText(action.note, 'Goal context')
+      member.bodyGoals = { ...member.bodyGoals, [action.metricId]: { ...bounds, note, updatedAt: at } }
+      break
+    }
+    case 'CLEAR_BODY_GOAL':
+      if (!goalBodyMetrics.some(metric => metric.id === action.metricId)) throw new Error('Choose a supported body-measurement goal.')
+      if (!member.bodyGoals?.[action.metricId]) throw new Error('No goal has been set for this measurement.')
+      delete member.bodyGoals[action.metricId]
+      break
     case 'UPDATE_NUTRITION':
       member.nutrition = { ...member.nutrition, ...action.patch }
       requireText(member.nutrition.title, 'Nutrition title')
@@ -380,8 +463,16 @@ export function researchReducer(state, action) {
       break
     case 'ADD_PHOTO':
       if (!member.preferences.photoCheckIns) throw new Error('Enable optional visual check-ins first.')
-      if (!action.photo?.dataUrl?.startsWith('data:image/') || action.photo.dataUrl.length > 1400000) throw new Error('Choose an image smaller than 1 MB.')
+      validatePhoto(action.photo, state.today)
+      if (member.photos.some(item => item.id === action.photo.id)) throw new Error('Each image needs a unique ID.')
       member.photos.push({ ...action.photo, caption: requireText(action.photo.caption, 'Image caption') })
+      break
+    case 'ADD_PHOTO_SET':
+      if (!member.preferences.photoCheckIns) throw new Error('Enable optional visual check-ins first.')
+      if (!Array.isArray(action.photos) || action.photos.length < 1 || action.photos.length > 3) throw new Error('Choose one to three fictional images.')
+      for (const photo of action.photos) validatePhoto(photo, state.today, true)
+      if (new Set([...member.photos, ...action.photos].map(photo => photo.id)).size !== member.photos.length + action.photos.length) throw new Error('Each image needs a unique ID.')
+      member.photos.push(...action.photos.map(photo => ({ ...photo, caption: photo.caption.trim() })))
       break
     case 'REMOVE_PHOTO':
       member.photos = member.photos.filter((item) => item.id !== action.photoId)
@@ -401,15 +492,25 @@ export function isResearchState(value) {
         member.program.exercises.every((item) => typeof item.id === 'string' && Number.isInteger(item.sets)) &&
         Array.isArray(member.evidence) && member.evidence.every((item) => typeof item.id === 'string' && Number.isFinite(item.current) && typeof item.recorded === 'boolean') &&
         Array.isArray(member.messages) && member.messages.every((item) => typeof item.text === 'string') &&
-        Array.isArray(member.photos) && Array.isArray(member.assessmentHistory) && Array.isArray(member.milestones) &&
+        Array.isArray(member.photos) && member.photos.every(photo => photo &&
+          (photo.checkInDate === undefined || validMeasurementDate(photo.checkInDate)) &&
+          (photo.pose === undefined || ['front', 'side', 'back'].includes(photo.pose))) &&
+        Array.isArray(member.assessmentHistory) && Array.isArray(member.milestones) &&
         (member.bodyMeasurements === undefined || (Array.isArray(member.bodyMeasurements) && member.bodyMeasurements.every(validBodyRecord))) &&
+        (member.bodyGoals === undefined || (member.bodyGoals && typeof member.bodyGoals === 'object' && !Array.isArray(member.bodyGoals) && Object.entries(member.bodyGoals).every(([metricId, goal]) => validBodyGoal(metricId, goal)))) &&
+        (member.trainingSchedule === undefined || validTrainingSchedule(member.trainingSchedule)) &&
+        (member.workoutHistory === undefined || validWorkoutHistory(member.workoutHistory)) &&
         Array.isArray(member.nutrition?.meals) && member.coachReview?.at &&
         member.onboarding && Number.isInteger(member.onboarding.step) && member.onboarding.step >= 0 && member.onboarding.step <= 5 &&
+        (member.onboarding.fullProfile === undefined || validStringMap(member.onboarding.fullProfile)) &&
         ['guided', 'advanced'].includes(member.preferences?.insightMode) &&
         ['not-started', 'active', 'completed', 'partial'].includes(member.workout?.status) &&
-        member.program.exercises.every((item) => Array.isArray(member.workout.logs?.[item.id])) &&
+        (member.workout.snapshot || (!isSavedWorkout(member.workout) ? member.program : { exercises: [] })).exercises.every((item) => Array.isArray(member.workout.logs?.[item.id])) &&
         Object.values(member.workout.logs).every(sets => Array.isArray(sets) && sets.every(set => set && (set.rir == null || rirOptions.includes(set.rir)))) &&
         member.workout.draft && typeof member.workout.draft.readiness === 'object' &&
+        (member.workout.restOrigin == null || validSetPosition(member.workout.snapshot || member.program, member.workout.restOrigin)) &&
+        (member.workout.draft.panel === undefined || workoutPanels.includes(member.workout.draft.panel)) &&
+        (member.workout.draft.editingRest === undefined || typeof member.workout.draft.editingRest === 'boolean') &&
         member.workout.feedback && typeof member.workout.feedback.status === 'string'
     })
 }

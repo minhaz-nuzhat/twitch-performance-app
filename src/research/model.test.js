@@ -209,3 +209,31 @@ test('unknown personas and actions are surfaced explicitly', () => {
   assert.throws(() => update(createResearchState(today), 'UNKNOWN'), /not supported/)
   assert.throws(() => applyScenario(createMember('everyday', today), 'unknown', today), /known/)
 })
+
+test('full profile drafts use optional string maps and onboarding preserves notification preferences', () => {
+  let state = update(createResearchState(today), 'RESET_MEMBER', { scenario: 'new' })
+  state = update(state, 'SET_PREFERENCES', { patch: { notifications: { workoutReminders: false, coachMessages: true } } })
+  state = update(state, 'SET_ONBOARDING', { patch: { fullProfile: { occupation: 'Fictional desk work', preferredDays: 'Monday and Thursday' }, coachingConsent: true } })
+  state = update(state, 'COMPLETE_ONBOARDING')
+  assert.deepEqual(state.members.everyday.preferences.notifications, { workoutReminders: false, coachMessages: true })
+  assert.equal(state.members.everyday.onboarding.fullProfile.occupation, 'Fictional desk work')
+  assert.equal(isResearchState(JSON.parse(JSON.stringify(state))), true)
+  assert.throws(() => update(state, 'SET_ONBOARDING', { patch: { fullProfile: { occupation: 42 } } }), /string map/)
+})
+
+test('photo sets save transactionally with unique IDs, captions, dates and poses', () => {
+  let state = createResearchState(today)
+  const photos = ['front', 'side', 'back'].map(pose => ({ id: `fictional-${pose}`, caption: `Fictional ${pose} illustration`, dataUrl: 'data:image/png;base64,abc', checkInDate: today, pose }))
+  assert.throws(() => update(state, 'ADD_PHOTO_SET', { photos }), /Enable/)
+  state = update(state, 'SET_PREFERENCES', { patch: { photoCheckIns: true } })
+  for (const invalid of [[], [...photos, photos[0]], [photos[0], photos[0]], [photos[0], { ...photos[1], pose: 'unknown' }], [{ ...photos[0], checkInDate: '2026-12-02' }], [{ ...photos[0], caption: '' }]]) {
+    assert.throws(() => update(state, 'ADD_PHOTO_SET', { photos: invalid }))
+    assert.equal(state.members.everyday.photos.length, 0)
+  }
+  const next = update(state, 'ADD_PHOTO_SET', { photos })
+  assert.equal(next.members.everyday.photos.length, 3)
+  assert.equal(state.members.everyday.photos.length, 0)
+  assert.throws(() => update(next, 'ADD_PHOTO_SET', { photos: [photos[0]] }), /unique/)
+  assert.equal(isResearchState(JSON.parse(JSON.stringify(next))), true)
+  assert.deepEqual(next.members.everyday.photos.map(photo => photo.pose), ['front', 'side', 'back'])
+})

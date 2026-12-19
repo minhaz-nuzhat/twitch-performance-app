@@ -38,6 +38,14 @@
 .vt-numbers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; font-size: 12px; }
 .vt-numbers-grid strong { font-size: 17px; font-weight: 600; margin-left: 4px; }
 .vt-numbers-grid small { display: block; color: var(--rp-muted); font-size: 10px; }
+.vt-performance { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--rp-divider); text-decoration: none; }
+.vt-performance-link { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 48px; }
+.vt-performance-link > svg { flex-shrink: 0; color: #d0d0d0; }
+.vt-performance-link > span { flex: 1; min-width: 0; }
+.vt-performance strong { display: block; font-size: 13px; font-weight: 600; }
+.vt-performance small { display: block; font-size: 11px; color: var(--rp-muted); }
+.vt-session-why { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; width: 100%; margin-bottom: -8px; font-size: 12px; color: #c4c4c8; }
+.vt-guidance-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; font-size: 13px; color: #d4dce4; }
 .vt-care { border-top: 1px solid var(--rp-divider); padding: 14px 0 0; }
 .vt-care-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .research-app .vt-care-heading h2 { font-size: 14px; }
@@ -73,4 +81,48 @@
 }
 @media (prefers-contrast: more) {
   .vt-kicker, .vt-care-people small, .vt-note strong, .vt-attendance > span { color: #e0e6ed; }
+}
+@media screen and (max-width: 899px) {
+  .vt-today { gap: 14px; padding-top: 16px; }
+  .vt-greeting { padding-block: 0 2px; }
+  .vt-greeting .vt-kicker { color: #bcbcbc; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+  .vt-greeting .vt-kicker::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--rp-accent); margin-right: 3px; }
+  .research-app .vt-greeting h1 { font-size: 26px; }
+  .vt-session { background: radial-gradient(ellipse at 100% 0, #e639462b, transparent 65%), #161616; border-radius: 20px; padding: 16px; }
+  .vt-session-top { font-size: 11px; color: #bcbcbc; }
+  .vt-status { color: #ff8992; font-weight: 600; }
+  .vt-session-body { padding-block: 16px; }
+  .research-app .vt-session h2 { font-size: 22px; line-height: 1.2; }
+  .vt-session-copy p { color: #bfbfbf; font-size: 12px; line-height: 1.65; }
+  .vt-session-art { gap: 9px; color: #ff6875; }
+  .vt-session-art > svg { padding: 11px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #e639462b, #e6394608); }
+  .vt-session-art span { color: #bcbcbc; font-size: 10px; }
+  .vt-session-art strong { margin-top: 3px; font-size: 11px; line-height: 1.5; }
+  .vt-today .vt-primary { background: linear-gradient(110deg, #c1121f, #df2636); }
+  .vt-today .vt-primary:hover { background: #a9111c; }
+  .vt-session-why { color: #bcbcbc; }
+  .vt-today .rp-quick-actions { gap: 4px; }
+  .vt-today .rp-quick-actions a { gap: 7px; min-height: 72px; color: #d0d0d0; font-size: 11px; }
+  .vt-today .rp-quick-actions svg { box-sizing: content-box; padding: 9px; border-radius: 50%; background: #191919; color: #ff6875; }
+  .vt-direction { padding-block: 8px; }
+  .vt-goal .vt-kicker { color: #bcbcbc; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+  .vt-goal .vt-kicker svg { color: #ff6875; }
+  .vt-text-button { font-size: 12px; color: #d0d0d0; }
+  .vt-numbers { gap: 9px; padding-block: 13px; }
+  .vt-numbers-grid { gap: 12px; }
+  .vt-numbers-grid > span + span { border-left: 1px solid var(--rp-divider); padding-left: 12px; }
+  .vt-numbers-grid strong { font-size: 22px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .vt-numbers-grid small { margin-top: 3px; }
+  .vt-performance { padding-block: 10px; }
+  .vt-performance-link > svg:first-child { box-sizing: content-box; padding: 9px; border-radius: 12px; background: #e6394610; color: #ff6875; }
+  .vt-performance strong { font-size: 14px; }
+  .vt-care { padding-top: 16px; }
+  .vt-care-people { column-gap: 12px; }
+  .vt-care-people a { min-height: 60px; padding-block: 6px; }
+  .vt-person-icon, .vt-person-icon.vt-physio { width: 32px; height: 34px; border-radius: 50%; background: #191919; color: #ff6875; }
+  .vt-care-people small { font-size: 10px; color: #bcbcbc; }
+  .vt-note { min-height: 64px; margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--rp-accent); background: linear-gradient(90deg, #e639460b, transparent); }
+  .vt-note strong { color: #bcbcbc; font-size: 10px; margin-bottom: 4px; }
+  .vt-note-preview { color: #dedede; }
+  .vt-guidance-link { color: #d0d0d0; }
 }

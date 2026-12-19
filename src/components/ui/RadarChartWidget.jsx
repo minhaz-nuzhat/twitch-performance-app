@@ -1,6 +1,6 @@
 import {
   Radar, RadarChart, PolarGrid, PolarAngleAxis,
-  ResponsiveContainer, Legend, Tooltip,
+  ResponsiveContainer, Legend, Tooltip, PolarRadiusAxis,
 } from 'recharts'
 
 const CustomTooltip = ({ active, payload, label }) => {
@@ -19,7 +19,7 @@ const CustomTooltip = ({ active, payload, label }) => {
   )
 }
 
-export default function RadarChartWidget({ data = [] }) {
+export default function RadarChartWidget({ data = [], scaleMax }) {
   if (!data.length) return null
   const hasPrevious = data.some((item) => Number.isFinite(item.previous))
 
@@ -28,6 +28,7 @@ export default function RadarChartWidget({ data = [] }) {
       <ResponsiveContainer width="100%" height="100%">
         <RadarChart data={data} margin={{ top: 10, right: 20, bottom: 10, left: 20 }}>
           <PolarGrid stroke="#252525" />
+          {Number.isFinite(scaleMax) && <PolarRadiusAxis domain={[0, scaleMax]} tick={false} axisLine={false} />}
           <PolarAngleAxis
             dataKey="dimension"
             tick={{ fill: '#a0a0a0', fontSize: 11, fontFamily: 'Inter' }}

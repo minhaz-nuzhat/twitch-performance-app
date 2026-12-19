@@ -43,10 +43,15 @@ import OriginalData from './research/OriginalData'
 import Evidence from './research/Evidence'
 import ResearchControls from './research/ResearchControls'
 import FullAssessment from './research/FullAssessment'
-import Care from './research/Care'
+import AssessmentProduct from './research/AssessmentProduct'
+import PhysioProduct from './research/PhysioProduct'
 import ExerciseLibrary from './research/ExerciseLibrary.jsx'
 import Studies from './research/Studies'
-import { Account, CoachMessages, Nutrition as ResearchNutrition } from './research/MemberPages'
+import { CoachMessages, Nutrition as ResearchNutrition } from './research/MemberPages'
+import { TrainingHome, TrainingPlan, TrainingCalendar, WorkoutHistory } from './research/TrainingProduct.jsx'
+import PerformanceProduct from './research/PerformanceProduct.jsx'
+import { ClientProfile, ClientSettings, Membership, Leaderboard } from './research/ClientAccount'
+import ClientGuidance from './research/ClientGuidance'
 
 // ── Auth guards ───────────────────────────────────────────────
 function RequireAuth() {
@@ -80,6 +85,16 @@ function RequireTrainer() {
   return <Outlet />
 }
 
+function ClientRedirect({ to }) {
+  const location = useLocation()
+  return <Navigate to={`${to}${location.search}`} state={location.state} replace />
+}
+
+function TrainingEntry() {
+  const location = useLocation()
+  return new URLSearchParams(location.search).has('guide') ? <ClientRedirect to="/experience/training/session" /> : <TrainingHome />
+}
+
 // ── Inner router — intercepts /userflow before auth guards ───
 function AppRoutes() {
   const { pathname } = useLocation()
@@ -94,19 +109,37 @@ function AppRoutes() {
       <Route element={<ResearchLayout />}>
         <Route path="/experience" element={<ResearchDashboard />} />
         <Route path="/experience/setup" element={<ResearchOnboarding />} />
-        <Route path="/experience/training" element={<Workout />} />
+        <Route path="/experience/training" element={<TrainingEntry />} />
+        <Route path="/experience/training/plan" element={<TrainingPlan />} />
+        <Route path="/experience/training/calendar" element={<TrainingCalendar />} />
+        <Route path="/experience/training/session" element={<Workout />} />
+        <Route path="/experience/training/history" element={<WorkoutHistory />} />
+        <Route path="/experience/training/history/:sessionId" element={<WorkoutHistory />} />
         <Route path="/experience/training/library" element={<ExerciseLibrary />} />
         <Route path="/experience/progress" element={<ResearchProgress />} />
+        <Route path="/experience/progress/goals" element={<ResearchProgress />} />
+        <Route path="/experience/progress/trends" element={<ResearchProgress />} />
+        <Route path="/experience/progress/photos" element={<ResearchProgress />} />
+        <Route path="/experience/performance" element={<PerformanceProduct />} />
         <Route path="/experience/progress/science" element={<DataScience />} />
         <Route path="/experience/progress/science/original" element={<OriginalData />} />
         <Route path="/experience/progress/studies" element={<Studies />} />
         <Route path="/experience/evidence" element={<Evidence />} />
-        <Route path="/experience/assessment" element={<FullAssessment />} />
-        <Route path="/experience/coach" element={<CoachMessages />} />
-        <Route path="/experience/care" element={<Care />} />
+        <Route path="/experience/assessment" element={<AssessmentProduct />} />
+        <Route path="/experience/assessment/report" element={<FullAssessment />} />
+        <Route path="/experience/physio" element={<PhysioProduct />} />
+        <Route path="/experience/physio/report" element={<FullAssessment />} />
+        <Route path="/experience/messages" element={<CoachMessages />} />
+        <Route path="/experience/guidance" element={<ClientGuidance />} />
+        <Route path="/experience/coach" element={<ClientRedirect to="/experience/messages" />} />
+        <Route path="/experience/care" element={<ClientRedirect to="/experience/guidance" />} />
         <Route path="/experience/nutrition" element={<ResearchNutrition />} />
-        <Route path="/experience/more" element={<Navigate to="/experience/account" replace />} />
-        <Route path="/experience/account" element={<Account />} />
+        <Route path="/experience/profile" element={<ClientProfile />} />
+        <Route path="/experience/settings" element={<ClientSettings />} />
+        <Route path="/experience/membership" element={<Membership />} />
+        <Route path="/experience/leaderboard" element={<Leaderboard />} />
+        <Route path="/experience/more" element={<ClientRedirect to="/experience/settings" />} />
+        <Route path="/experience/account" element={<ClientRedirect to="/experience/settings" />} />
         <Route path="/coach" element={<CoachWorkspace />} />
         <Route path="/coach/assessment" element={<FullAssessment />} />
         <Route path="/coach/studies" element={<Studies />} />

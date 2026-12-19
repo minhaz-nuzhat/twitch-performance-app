@@ -25,7 +25,7 @@ export default function MeasurementTrend({ points, label, unit }) {
         return <g key={value}><line x1="42" x2="308" y1={y} y2={y} stroke="#303030" /><text x="35" y={y + 4} textAnchor="end" fill="#a8a8ad" fontSize="10">{formatBodyValue(value)}</text></g>
       })}
       <polyline points={positions.map(point => `${point.x},${point.y}`).join(' ')} fill="none" stroke="#f4f4f5" strokeWidth="2" />
-      {positions.map(point => <circle key={point.date} cx={point.x} cy={point.y} r="3.5" fill="#e63946"><title>{point.date}: {formatBodyValue(point.value)} {unit}</title></circle>)}
+      {positions.map(point => <circle key={point.date} cx={point.x} cy={point.y} r="3.5" fill="#d4d4d8"><title>{point.date}: {formatBodyValue(point.value)} {unit}</title></circle>)}
       <text x="42" y="146" fill="#a8a8ad" fontSize="10">{first.date}</text>
       <text x="308" y="146" textAnchor="end" fill="#a8a8ad" fontSize="10">{last.date}</text>
     </svg>

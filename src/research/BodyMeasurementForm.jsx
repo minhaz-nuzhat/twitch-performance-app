@@ -3,6 +3,9 @@ import { bodyMetrics, bodySummary, formatBodyValue, recordedBodyMetrics } from '
 import { localDate } from './model'
 import BodyMeasurementViews from './BodyMeasurementViews'
 import MethodInfo from './MethodInfo'
+import BodyGoals from './BodyGoals'
+import { MeasurementChange } from './MeasurementTile'
+import { formatGoal } from './measurementChanges'
 
 export default function BodyMeasurementForm({ member, act }) {
   const [view, setView] = useState('latest')
@@ -20,11 +23,13 @@ export default function BodyMeasurementForm({ member, act }) {
     }
   }
   return <section className="rp-stack">
-    <div className="rp-compact-heading"><nav className="rp-choice-row flex-1" aria-label="Coach body measurement task">{[['latest', 'Latest'], ['record', 'Record'], ['history', 'History']].map(([value, label]) => <button key={label} type="button" aria-pressed={view === value} onClick={() => setView(value)}>{label}</button>)}</nav><MethodInfo id="body" /></div>
+    <div className="rp-compact-heading"><nav className="rp-choice-row rp-body-task-tabs flex-1" aria-label="Coach body measurement task">{[['latest', 'Latest'], ['record', 'Record'], ['history', 'History'], ['goals', 'Goals']].map(([value, label]) => <button key={label} type="button" aria-pressed={view === value} onClick={() => setView(value)}>{label}</button>)}</nav><MethodInfo id="body" /></div>
     {view === 'latest' && <dl className="rp-body-latest">{bodyMetrics.map(metric => {
-      const { latest } = bodySummary(member.bodyMeasurements, metric.id, today)
-      return <div key={metric.id}><dt>{metric.label}{metric.id === 'bmi' ? ' (calculated)' : ''}</dt><dd>{formatBodyValue(latest?.value)}{latest ? ` ${metric.unit}` : ''}<small>{latest?.date || 'No dated record'}</small></dd></div>
+      const { latest, previous } = bodySummary(member.bodyMeasurements, metric.id, today)
+      const goal = member.bodyGoals?.[metric.id] || null
+      return <div key={metric.id}><dt>{metric.label}{metric.id === 'bmi' ? ' (calculated)' : ''}<small>{formatGoal(goal, metric.unit)}</small></dt><dd>{formatBodyValue(latest?.value)}{latest ? ` ${metric.unit}` : ''}<small>{latest?.date || 'No dated record'}</small><MeasurementChange current={latest?.value} previous={previous?.value} goal={goal} unit={metric.unit} compact /></dd></div>
     })}</dl>}
+    {view === 'goals' && <BodyGoals member={member} act={act} />}
     {view === 'history' && <><label className="rp-field">Body measurement<select className="rp-input" value={metricId} onChange={event => setMetricId(event.target.value)}>{bodyMetrics.map(metric => <option key={metric.id} value={metric.id}>{metric.label}</option>)}</select></label><BodyMeasurementViews member={member} metric={bodyMetrics.find(metric => metric.id === metricId)} tab="history" showContact={false} /></>}
     {view === 'record' && <form className="rp-stack" onSubmit={record} noValidate>
       <p className="rp-muted text-xs">Fictional demo data only. Fill only measured values; blank is not zero.</p>

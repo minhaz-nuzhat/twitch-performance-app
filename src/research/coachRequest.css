@@ -1,0 +1,4 @@
+.research-app .rp-coach-request { border-top: 1px solid var(--rp-border); padding-top: 20px; gap: 12px; }
+.rp-coach-request h3 { font-size: .9rem; font-weight: 550; }
+.rp-coach-request p { line-height: 1.7; }
+.rp-coach-request p > svg { display: inline; margin-right: 6px; }
