@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "node --test src/research/model.test.js src/research/assessmentReport.test.js src/research/memberReports.test.js src/research/coachingJourney.test.js src/research/mobileNavigation.test.js src/research/mobileTasks.test.js src/research/bodyMeasurements.test.js src/research/progressJourney.test.js src/research/trainingProduct.test.js src/research/clientProfile.test.js src/research/clientSettings.test.js src/research/membershipJourney.test.js src/research/leaderboardJourney.test.js src/research/clientDrafts.test.js src/research/performanceProduct.test.js src/research/nutritionJourney.test.js src/research/assessmentJourney.test.js src/research/physioJourney.test.js",
+    "test": "node --test src/research/model.test.js src/research/assessmentReport.test.js src/research/memberReports.test.js src/research/coachingJourney.test.js src/research/mobileNavigation.test.js src/research/mobileTasks.test.js src/research/bodyMeasurements.test.js src/research/progressJourney.test.js src/research/trainingProduct.test.js src/research/clientProfile.test.js src/research/clientSettings.test.js src/research/membershipJourney.test.js src/research/leaderboardJourney.test.js src/research/clientDrafts.test.js src/research/performanceProduct.test.js src/research/nutritionJourney.test.js src/research/assessmentJourney.test.js src/research/physioJourney.test.js src/research/workoutRendering.test.js",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"

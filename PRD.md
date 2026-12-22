@@ -126,6 +126,9 @@ desktop/keyboard use.
 
 State-transition regression tests use Node's built-in runner:
 `npm test` (no additional test dependencies).
+Workout rendering regressions also use the existing Vite JSX transform and
+React server renderer to cover empty, partial and completed Finish screens,
+their return-to-sets action and saved summaries across all five client personas.
 
 #### Phone-first visual review iteration
 

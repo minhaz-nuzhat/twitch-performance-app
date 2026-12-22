@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, BookOpen, Check, ChevronDown, Info, PlayCircle } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Info, PlayCircle } from 'lucide-react'
 import { useResearch } from './ResearchContext'
 import { DetailSheet } from './Visuals'
 import MethodInfo from './MethodInfo'
@@ -26,7 +26,7 @@ export default function Workout() {
   return member ? <MemberWorkout key={`${member.id}:${today}`} member={member} today={today} dispatch={dispatch} /> : null
 }
 
-function MemberWorkout({ member, today, dispatch }) {
+export function MemberWorkout({ member, today, dispatch }) {
   const { workout } = member
   const finished = ['completed', 'partial'].includes(workout.status)
   const active = workout.status === 'active'
